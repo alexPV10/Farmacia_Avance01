@@ -1,0 +1,175 @@
+﻿@{
+    ViewData["Title"] = "Usuario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <link rel="stylesheet" href="~/vendor/datatables/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/responsive.dataTables.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/buttons.dataTables.min.css">
+
+    <style>
+        /* DISEÑO MODAL MODERNO (Solo aquí se ve la imagen) */
+        .modal-content {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            background-color: #004a99; /* Azul Farmacia Troya */
+            color: white;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-footer {
+            background-color: #f8f9fc;
+            border-radius: 0 0 12px 12px;
+        }
+
+        /* Contenedor de la foto en el modal */
+        .preview-image-container {
+            border: 2px dashed #d1d3e2;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            background: white;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #imgUsuario {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #eaecf4;
+        }
+
+        .label-custom {
+            font-weight: bold;
+            color: #4e73df;
+            font-size: 0.9rem;
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 bg-second-primary">
+            <h6 class="m-0 font-weight-bold text-white">Lista de Usuarios</h6>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-3">
+                    <button class="btn btn-success" id="btnNuevoUsuario">
+                        <i class="fas fa-user-plus"></i> Nuevo Usuario
+                    </button>
+                </div>
+            </div>
+            <hr />
+            <div class="row">
+                <div class="col-sm-12">
+                    <table class="table table-bordered" id="tbdata" cellspacing="0" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Apellido</th>
+                                <th>Teléfono</th>
+                                <th>Correo</th>
+                                <th>ID Cargo</th>
+                                <th>Cargo</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalData" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-user-circle mr-2"></i> Detalles del Usuario</h5>
+                    <button class="close text-white" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <form id="formUsuario">
+                        <input type="hidden" value="0" id="txtId">
+                        <div class="row">
+                            <div class="col-sm-7">
+                                <div class="form-row">
+                                    <div class="form-group col-sm-6">
+                                        <label for="txtNombre" class="label-custom">Nombre</label>
+                                        <input type="text" class="form-control input-validar" id="txtNombre" name="nombreUsuario">
+                                    </div>
+                                    <div class="form-group col-sm-6">
+                                        <label for="txtApellido" class="label-custom">Apellido</label>
+                                        <input type="text" class="form-control input-validar" id="txtApellido" name="apellidoUsuario">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-sm-6">
+                                        <label for="txtTelefono" class="label-custom">Teléfono</label>
+                                        <input type="text" class="form-control input-validar" id="txtTelefono" name="telefono">
+                                    </div>
+                                    <div class="form-group col-sm-6">
+                                        <label for="cboCargo" class="label-custom">Cargo</label>
+                                        <select class="form-control" id="cboCargo">
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtCorreo" class="label-custom">Correo Electrónico</label>
+                                    <input type="email" class="form-control input-validar" id="txtCorreo" name="correo">
+                                </div>
+                                <div class="form-group">
+                                    <label for="txtFotoUrl" class="label-custom">URL de Imagen</label>
+                                    <input type="text" class="form-control" id="txtFotoUrl" placeholder="https://link-de-la-foto.jpg">
+                                </div>
+                            </div>
+
+                            <div class="col-sm-5">
+                                <div class="preview-image-container">
+                                    <img id="imgUsuario" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Foto">
+                                    <p class="small text-muted mt-3">Vista previa del perfil</p>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-danger btn-sm" type="button" data-dismiss="modal">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button class="btn btn-primary btn-sm" type="button" id="btnGuardar">
+                        <i class="fas fa-save"></i> Guardar Usuario
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/dataTables.responsive.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/dataTables.buttons.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/jszip.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/buttons.html5.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/buttons.print.min.js"></script>
+
+    <script src="~/js/vistas/Usuario_Index.js"></script>
+}

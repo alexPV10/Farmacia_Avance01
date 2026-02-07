@@ -1,0 +1,175 @@
+﻿@{
+    ViewData["Title"] = "Productos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <link rel="stylesheet" href="~/vendor/datatables/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/responsive.dataTables.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/buttons.dataTables.min.css">
+
+    <style>
+        .modal-content {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            background-color: #004a99;
+            color: white;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-footer {
+            background-color: #f8f9fc;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .btn-add-option {
+            background-color: #4e73df;
+            color: white;
+        }
+
+            .btn-add-option:hover {
+                background-color: #2e59d9;
+                color: white;
+            }
+    </style>
+}
+
+<div class="container-fluid">
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 bg-second-primary">
+            <h6 class="m-0 font-weight-bold text-white">Lista de Productos</h6>
+        </div>
+
+        <div class="card-body">
+
+            <!-- BOTÓN A LA IZQUIERDA -->
+            <div class="row mb-3">
+                <div class="col-sm-6">
+                    <button class="btn btn-success" id="btnNuevoProducto">
+                        <i class="fas fa-box-open"></i> Nuevo Producto
+                    </button>
+                </div>
+            </div>
+
+            <table class="table table-bordered table-hover" id="tbdata" width="100%">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Ubicación</th>
+                        <th>Marca</th>
+                        <th>Presentación</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <!-- MODAL PRODUCTO (ESTRUCTURA QUE PEDISTE) -->
+    <div class="modal fade" id="modalData" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h6>Nuevo Producto</h6>
+                    <button class="close" type="button" data-dismiss="modal">
+                        <span>×</span>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <form id="formProducto">
+                        <input type="hidden" value="0" id="txtId">
+
+                        <!-- Primera fila -->
+                        <div class="form-row">
+                            <div class="form-group col-sm-6">
+                                <label>Nombre del Producto <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-sm input-validar"
+                                       id="txtNombreProducto"
+                                       placeholder="Ej: Paracetamol 500mg">
+                            </div>
+
+                            <div class="form-group col-sm-6">
+                                <label>Ubicación <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-sm input-validar"
+                                       id="txtUbicacion"
+                                       placeholder="Ej: Estante A-1">
+                            </div>
+                        </div>
+
+                        <!-- Segunda fila -->
+                        <div class="form-row">
+                            <div class="form-group col-sm-12">
+                                <label>Descripción del Producto</label>
+                                <textarea class="form-control form-control-sm"
+                                          id="txtDescripcionProducto"
+                                          rows="2"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Tercera fila -->
+                        <div class="form-row">
+                            <div class="form-group col-sm-6">
+                                <label>Marca <span class="text-danger">*</span></label>
+                                <div class="input-group input-group-sm">
+                                    <select class="form-control input-validar" id="cmbMarca"></select>
+                                    <div class="input-group-append">
+                                        <button class="btn btn-add-option" type="button" id="btnAgregarMarca">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group col-sm-6">
+                                <label>Presentación <span class="text-danger">*</span></label>
+                                <div class="input-group input-group-sm">
+                                    <select class="form-control input-validar" id="cmbPresentacion"></select>
+                                    <div class="input-group-append">
+                                        <button class="btn btn-add-option" type="button" id="btnAgregarPresentacion">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-primary btn-sm" id="btnGuardar">
+                        <i class="fas fa-save"></i> Guardar Producto
+                    </button>
+                    <button class="btn btn-secondary btn-sm" data-dismiss="modal">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/dataTables.responsive.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/dataTables.buttons.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/jszip.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/buttons.html5.min.js"></script>
+
+    <script src="~/js/vistas/Producto_Index.js"></script>
+}
