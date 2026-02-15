@@ -1,0 +1,181 @@
+-- ============================================
+-- SCRIPT COMPLETO DE LA BASE DE DATOS
+-- Troya_Sistem_DB
+-- ============================================
+
+-- ============================================
+-- 1. Creación de la Base de Datos
+-- ============================================
+CREATE DATABASE Troya_Sistem_DB;
+GO
+
+USE Troya_Sistem_DB;
+GO
+
+-- ============================================
+-- 2. Tablas Maestras (Sin dependencias)
+-- ============================================
+
+-- Tabla de cargos
+CREATE TABLE cargos (
+    idCargo INT IDENTITY(1,1) PRIMARY KEY,
+    cargo VARCHAR(45) NULL
+);
+
+-- Tabla de formas de pago
+CREATE TABLE formaspago (
+    idFormPago INT IDENTITY(1,1) PRIMARY KEY,
+    formPago VARCHAR(45) NULL
+);
+
+-- Tabla de marcas
+CREATE TABLE marcas (
+    idMarca INT IDENTITY(1,1) PRIMARY KEY,
+    nombreMarca VARCHAR(45) NULL
+);
+
+-- Tabla de presentaciones
+CREATE TABLE presentaciones (
+    idPresentacion INT IDENTITY(1,1) PRIMARY KEY,
+    tipoPresentacion VARCHAR(45) NULL
+);
+
+-- Tabla de proveedores
+CREATE TABLE proveedores (
+    idProveedor INT IDENTITY(1,1) PRIMARY KEY,
+    nombreProveedor VARCHAR(45) NULL,
+    telefonoProveedor VARCHAR(45) NULL
+);
+
+-- Tabla de tipos de devolución
+CREATE TABLE tipoDevoluciones (
+    idTipoDevolucion INT IDENTITY(1,1) PRIMARY KEY,
+    tipoDevolucion VARCHAR(20) NULL,
+    CHECK (tipoDevolucion IN ('Retiro del mercado', 'Vencidos', 'Defectuosos'))
+);
+
+-- ============================================
+-- 3. Tablas con Dependencias Simples
+-- ============================================
+
+-- Tabla de usuarios (depende de cargos)
+CREATE TABLE usuarios (
+    idUsuario INT IDENTITY(1,1) PRIMARY KEY,
+    nombreUsuario VARCHAR(45) NULL,
+    apellidoUsuario VARCHAR(45) NULL,
+    contrasena VARCHAR(255) NULL,
+    telefono VARCHAR(15) NULL,
+    correo VARCHAR(100) NULL,
+    idCargo INT NULL,
+    fotoUrl NVARCHAR(900) NULL,
+    FOREIGN KEY (idCargo) REFERENCES cargos(idCargo)
+);
+
+-- Tabla de productos (depende de marcas y presentaciones)
+CREATE TABLE productos (
+    idProducto INT IDENTITY(1,1) PRIMARY KEY,
+    nombreProducto VARCHAR(45) NULL,
+    descripcion VARCHAR(100) NULL,
+    ubicacion VARCHAR(45) NULL,
+    idMarca INT NULL,
+    idPresentacion INT NULL,
+    FOREIGN KEY (idMarca) REFERENCES marcas(idMarca),
+    FOREIGN KEY (idPresentacion) REFERENCES presentaciones(idPresentacion)
+);
+
+-- Tabla de precios por producto (depende de productos y proveedores)
+CREATE TABLE PrecioProducto (
+    idPrecioProducto INT IDENTITY(1,1) PRIMARY KEY,
+    precio DECIMAL(10, 2) NULL,
+    idProducto INT NULL,
+    idProveedor INT NULL,
+    FOREIGN KEY (idProducto) REFERENCES productos(idProducto),
+    FOREIGN KEY (idProveedor) REFERENCES proveedores(idProveedor)
+);
+
+-- ============================================
+-- 4. Tablas Transaccionales
+-- ============================================
+
+-- Tabla de compras (depende de proveedores)
+CREATE TABLE compras (
+    idCompra INT IDENTITY(1,1) PRIMARY KEY,
+    fechaHoraCompra DATETIME NULL,
+    totalCompra DECIMAL(10, 2) NULL,
+    cantidadProductosCompra INT NULL,
+    idProveedor INT NULL,
+    loteInterno NVARCHAR(50) NULL,
+    loteProveedor NVARCHAR(50) NULL,
+    fechaVencimiento DATE NULL,
+    FOREIGN KEY (idProveedor) REFERENCES proveedores(idProveedor)
+);
+
+-- Tabla de ventas (depende de usuarios, formaspago y PrecioProducto)
+CREATE TABLE ventas (
+    idVenta INT IDENTITY(1,1) PRIMARY KEY,
+    cliente VARCHAR(100) NULL,
+    fechaHoraVenta DATETIME NULL,
+    totalVenta DECIMAL(10, 2) NULL,
+    cantidadProductosVenta INT NULL,
+    idUsuario INT NULL,
+    idFormPago INT NULL,
+    idPrecioProducto INT NULL,
+    DocumentoCliente NVARCHAR(50) NULL,
+    FOREIGN KEY (idUsuario) REFERENCES usuarios(idUsuario),
+    FOREIGN KEY (idFormPago) REFERENCES formaspago(idFormPago),
+    FOREIGN KEY (idPrecioProducto) REFERENCES PrecioProducto(idPrecioProducto)
+);
+
+-- Tabla de devoluciones (depende de compras, ventas y tipoDevoluciones)
+CREATE TABLE devoluciones (
+    idDevolucion INT IDENTITY(1,1) PRIMARY KEY,
+    idCompra INT NULL,
+    idVenta INT NULL,
+    idTipoDevolucion INT NULL,
+    FOREIGN KEY (idCompra) REFERENCES compras(idCompra),
+    FOREIGN KEY (idVenta) REFERENCES ventas(idVenta),
+    FOREIGN KEY (idTipoDevolucion) REFERENCES tipoDevoluciones(idTipoDevolucion)
+);
+
+-- Tabla de transacciones (depende de productos, compras, ventas y devoluciones)
+CREATE TABLE transacciones (
+    idTransaccion INT IDENTITY(1,1) PRIMARY KEY,
+    tipoTransaccion VARCHAR(15) NULL,
+    cantidad INT NULL,
+    fechaHoraTransaccion DATETIME NULL,
+    idProducto INT NULL,
+    idCompra INT NULL,
+    idVenta INT NULL,
+    idDevolucion INT NULL,
+    FOREIGN KEY (idProducto) REFERENCES productos(idProducto),
+    FOREIGN KEY (idCompra) REFERENCES compras(idCompra),
+    FOREIGN KEY (idVenta) REFERENCES ventas(idVenta),
+    FOREIGN KEY (idDevolucion) REFERENCES devoluciones(idDevolucion),
+    CHECK (tipoTransaccion IN ('Devoluciones', 'Compras', 'Ventas'))
+);
+
+-- ============================================
+-- 5. INSERCIONES DE DATOS (SOLO CARGOS)
+-- ============================================
+
+-- Insertar en cargos
+INSERT INTO cargos (cargo) VALUES 
+('Administrador'),
+('Vendedor'),
+('Contador');
+
+GO
+
+-- Insertar primer usuario administrativo
+INSERT INTO usuarios (nombreUsuario, apellidoUsuario, contrasena, telefono, correo, idCargo, fotoUrl) 
+VALUES 
+('Usuario', 'Prueba (admin)', '10000.OV0hVbijkaYcTdWLEv+MNA==./CrCe9Dr7oofOZJD3+uNLo9rA6xMxf8P8jULvlDtx60=', '2222-1111', 'admin@gmail.com', 1, 'https://images.pexels.com/photos/14826023/pexels-photo-14826023.jpeg');
+
+-- ============================================
+-- FIN DEL SCRIPT
+-- ============================================
+GO
+
+-- Verificar que las tablas se crearon correctamente
+SELECT 'cargos' AS Tabla, COUNT(*) AS Registros FROM cargos
+GO

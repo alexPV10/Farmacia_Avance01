@@ -13,3 +13,11 @@ namespace SistemaFarmacia.DAL.Interfaces
         Task<List<Cargo>> Listar();
     }
 }
+
+
+/*
+********************************************************************************************
+- QUE HACE: Declara la funcion necesaria para listar los roles del personal.
+- CONEXIONES: Es el puente entre el servicio de cargos y su implementacion real en base de datos.
+********************************************************************************************
+*/

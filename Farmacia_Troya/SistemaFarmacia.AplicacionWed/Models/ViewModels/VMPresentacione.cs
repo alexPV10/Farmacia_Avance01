@@ -9,8 +9,15 @@
 }
 
 
-/* RESUMEN DEL VIEWMODEL:
-   Estructura de datos optimizada para la interfaz de usuario de Presentaciones.
-   Mapea directamente con la entidad 'Presentacione' de la base de datos para 
-   facilitar la visualización del catálogo en tablas y formularios.
+
+/*
+********************************************************************************************
+Es una version simplificada de la entidad real. Se usa para enviar y recibir datos 
+desde la pagina web (HTML/JS) de forma segura, evitando exponer la estructura interna 
+de la base de datos al navegador.
+
+CONEXIONES CLAVE:
+1. PresentacionesController: Es el objeto que el controlador recibe en los metodos POST y PUT.
+2. AutoMapper: Se usa como molde para convertir estos datos a una Entidad real.
+********************************************************************************************
 */

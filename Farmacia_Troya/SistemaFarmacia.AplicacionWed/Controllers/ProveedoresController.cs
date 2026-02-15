@@ -107,12 +107,33 @@ namespace SistemaFarmacia.AplicacionWed.Controllers
 
 
 
-/* RESUMEN:
-   Este controlador gestiona el directorio de entidades externas que surten a la farmacia. 
-   Permite el mantenimiento (CRUD) de la información de contacto y comercial de los proveedores.
+/*
+********************************************************************************************
+RESUMEN DE FUNCIONAMIENTO:
+Este controlador administra el directorio de empresas o personas que surten de productos.
+Se encarga de capturar sus datos de contacto y comerciales para que 
+puedan ser utilizados posteriormente en el registro de compras y precios de productos.
 
-   CARACTERÍSTICAS CLAVE:
-   - Sirve como fuente de datos para el módulo de Compras al listar los proveedores activos.
-   - Implementa un manejo de errores robusto mediante 'GenericResponse'.
-   - Asegura que los datos de la vista (ViewModels) se conviertan correctamente en entidades para ser guardadas en la base de datos.
+CONEXIONES CLAVE Y PARA QUE SIRVEN:
+
+1. IProveedorService (BLL): 
+   - Es el enlace con la capa de negocio. El controlador le entrega los datos para 
+     que el servicio aplique validaciones antes de guardarlos.
+
+2. Proveedore (Entity): 
+   - Representa la tabla "Proveedores" en SQL Server. Es el objeto que el sistema 
+     usa para almacenar informacion real como el nombre del laboratorio o distribuidor.
+
+3. VMProveedores (ViewModels): 
+   - Es la version "ligera" de los datos para la interfaz web. Ayuda a que solo se 
+     envie la informacion necesaria entre el navegador y el servidor.
+
+4. AutoMapper (Utilidades): 
+   - Realiza la conversion automatica entre el VMProveedores y la entidad Proveedore. 
+     Esto evita escribir codigo manual para copiar propiedad por propiedad.
+
+5. GenericResponse (Utilidades): 
+   - Estandariza la respuesta que recibe el JavaScript en el navegador. Asi, la vista 
+     siempre sabe si la operacion fue exitosa o si hubo un error (como un RUC duplicado).
+********************************************************************************************
 */

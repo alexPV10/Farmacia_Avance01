@@ -90,3 +90,35 @@ namespace SistemaFarmacia.AplicacionWed.Controllers
         }
     }
 }
+
+
+/*
+********************************************************************************************
+FUNCIONAMIENTO:
+Este controlador gestiona el catalogo de marcas de la farmacia. Permite listar, crear, 
+editar y eliminar las marcas que se asignan a los productos. Actua como un intermediario 
+que recibe datos de la vista, los transforma y los pasa a la logica de negocio.
+
+CONEXIONES CLAVE Y PARA QUE SIRVEN:
+
+1. IMarcaService (BLL):
+   - Es la interfaz que define las operaciones permitidas. El controlador la llama para 
+     ejecutar la logica de listar, guardar o borrar sin tocar la base de datos directamente.
+
+2. Marca (Entity):
+   - Es la clase que representa la tabla real en SQL. El controlador la necesita para que 
+     AutoMapper sepa a que formato convertir los datos antes de enviarlos al servicio.
+
+3. VMMarca (ViewModels):
+   - Es el objeto ligero que viaja entre la vista (HTML) y este controlador. Solo contiene 
+     el ID y el Nombre para mantener la comunicacion rapida y segura.
+
+4. AutoMapper (Utilidades):
+   - Realiza la "traduccion" instantanea entre VMMarca y Marca. Es el puente que une 
+     la presentacion con la base de datos.
+
+5. GenericResponse (Utilidades):
+   - Es el sobre o empaque estandarizado. Asegura que el JavaScript siempre reciba 
+     una respuesta con el mismo formato (Estado, Mensaje, Objeto).
+********************************************************************************************
+*/

@@ -25,3 +25,17 @@ public partial class Producto
 
     public virtual ICollection<Transaccione> Transacciones { get; set; } = new List<Transaccione>();
 }
+
+
+/*
+********************************************************************************************
+Es la base del inventario. Define las caracteristicas fijas de cada articulo, como su 
+nombre, donde esta guardado (Ubicacion) y que tipo de medicina es. No guarda el precio 
+directamente, sino que se apoya en otras tablas para ser mas flexible.
+
+CONEXIONES CLAVE:
+1. Marca y Presentacione: Definen quien lo fabrica y en que formato viene (Pastilla, Jarabe).
+2. PrecioProductos: Coleccion que permite tener un historial de precios o costos por proveedor.
+3. Transacciones: Conecta con el kardex para calcular cuanto stock queda disponible.
+********************************************************************************************
+*/

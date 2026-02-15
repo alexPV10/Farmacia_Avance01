@@ -1,163 +1,360 @@
 ﻿@{
-    ViewData["Title"] = "Usuario";
+    ViewData["Title"] = "Gestión de Usuarios";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 @section Estilos {
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/vendor/datatables/dataTables.bootstrap4.min.css">
     <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/responsive.dataTables.min.css">
     <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/buttons.dataTables.min.css">
 
     <style>
-        /* DISEÑO MODAL MODERNO (Solo aquí se ve la imagen) */
-        .modal-content {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+        :root {
+            --brand-gradient: linear-gradient(135deg, rgba(27, 40, 97, 0.95), rgba(45, 170, 225, 0.95));
+            --brand-dark: #1b2861;
+            --brand-light: #2daae1;
+            --white: #ffffff;
+            --bg-light: #f8fafc;
+            --text-main: #334155;
+            --text-muted: #718096;
+            --border: #e2e8f0;
         }
 
-        .modal-header {
-            background-color: #004a99; /* Azul Farmacia Troya */
-            color: white;
-            border-radius: 12px 12px 0 0;
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
         }
 
-        .modal-footer {
-            background-color: #f8f9fc;
-            border-radius: 0 0 12px 12px;
+        /* Contenedor Principal */
+        .main-container {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-top: 5px solid var(--brand-dark);
+            margin-top: 20px;
         }
 
-        /* Contenedor de la foto en el modal */
-        .preview-image-container {
-            border: 2px dashed #d1d3e2;
-            border-radius: 10px;
-            padding: 15px;
-            text-align: center;
-            background: white;
-            min-height: 200px;
+        .section-header {
+            padding: 30px;
             display: flex;
-            flex-direction: column;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
         }
 
-        #imgUsuario {
-            width: 130px;
-            height: 130px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 4px solid #eaecf4;
+            .section-header h2 {
+                margin: 0;
+                font-size: 1.4rem;
+                color: var(--brand-dark);
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+        .btn-new {
+            background: var(--brand-gradient);
+            color: white !important;
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(45, 170, 225, 0.3);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .label-custom {
-            font-weight: bold;
-            color: #4e73df;
-            font-size: 0.9rem;
+            .btn-new:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 15px rgba(45, 170, 225, 0.4);
+            }
+
+        /* Estilo DataTable Personalizado */
+        .table-wrapper {
+            padding: 0 30px 30px;
+        }
+
+        #tbdata {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100% !important;
+            border: none;
+        }
+
+            #tbdata thead th {
+                background: #f1f5f9;
+                color: var(--brand-dark);
+                text-transform: uppercase;
+                font-size: 0.75rem;
+                font-weight: 700;
+                padding: 16px;
+                letter-spacing: 0.05em;
+                border-bottom: 2px solid var(--brand-light);
+            }
+
+            #tbdata tbody td {
+                padding: 18px 16px;
+                border-bottom: 1px solid var(--border);
+                color: var(--text-main);
+                vertical-align: middle;
+            }
+
+        /* Modal Moderno */
+        .modal-content {
+            border-radius: 16px;
+            border: none;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(27, 40, 97, 0.25);
+        }
+
+        .modal-header {
+            background: var(--brand-gradient);
+            padding: 24px 32px;
+            color: white;
+            border: none;
+        }
+
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-body {
+            padding: 40px;
+        }
+
+        /* Grid del Formulario */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .full-row {
+            grid-column: 1 / -1;
+        }
+
+        .input-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+            .input-box label {
+                font-size: 0.75rem;
+                font-weight: 700;
+                color: var(--brand-dark);
+                text-transform: uppercase;
+            }
+
+        .form-control-modern {
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+            .form-control-modern:focus {
+                border-color: var(--brand-light);
+                box-shadow: 0 0 0 4px rgba(45, 170, 225, 0.1);
+                outline: none;
+            }
+
+        /* Avatar Area */
+        .profile-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-left: 1px solid var(--border);
+            padding-left: 20px;
+        }
+
+        .avatar-wrapper {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--brand-gradient);
+            padding: 4px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .avatar-inner {
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #imgUsuario {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-footer {
+            background: #f8fafc;
+            padding: 20px 40px;
+            border-top: 1px solid var(--border);
+            gap: 12px;
+        }
+
+        .btn-save {
+            background: var(--brand-gradient);
+            color: white !important;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 28px;
+            font-weight: 600;
+        }
+
+        /* Botones Acción Tabla */
+        .btn-edit-table {
+            background: #eff6ff;
+            color: #2563eb;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            transition: 0.2s;
+        }
+
+        .btn-delete-table {
+            background: #fef2f2;
+            color: #dc2626;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            transition: 0.2s;
+        }
+
+            .btn-edit-table:hover, .btn-delete-table:hover {
+                transform: scale(1.1);
+            }
+
+
+        /* Corregir el color al pasar el cursor sobre los botones de DataTables */
+        .dt-buttons .btn-outline-success:hover {
+            background-color: #28a745 !important; /* Verde sólido para exportar */
+            color: white !important;
+            border-color: #28a745 !important;
+        }
+
+        .dt-buttons .btn-outline-secondary:hover {
+            background-color: var(--brand-light) !important; /* Azul de tu marca */
+            color: white !important;
+            border-color: var(--brand-light) !important;
+        }
+
+        /* Si prefieres un estilo más minimalista para que no "brille" tanto,
+           puedes usar esta alternativa que solo oscurece un poco el borde y el texto: */
+        .buttons-html5:hover, .buttons-page-length:hover {
+            background: #e2e8f0 !important; /* Gris suave */
+            color: var(--brand-dark) !important; /* Texto azul oscuro */
+            transition: all 0.3s ease;
         }
     </style>
 }
 
 <div class="container-fluid">
-    <div class="card shadow mb-4">
-        <div class="card-header py-3 bg-second-primary">
-            <h6 class="m-0 font-weight-bold text-white">Lista de Usuarios</h6>
+    <div class="main-container">
+        <div class="section-header">
+            <h2><i class="fas fa-users-gear" style="color:var(--brand-light)"></i> Gestión de Usuarios</h2>
+            <button class="btn btn-new" id="btnNuevoUsuario">
+                <i class="fas fa-user-plus"></i> Nuevo Usuario
+            </button>
         </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-sm-3">
-                    <button class="btn btn-success" id="btnNuevoUsuario">
-                        <i class="fas fa-user-plus"></i> Nuevo Usuario
-                    </button>
-                </div>
-            </div>
-            <hr />
-            <div class="row">
-                <div class="col-sm-12">
-                    <table class="table table-bordered" id="tbdata" cellspacing="0" style="width:100%">
-                        <thead>
-                            <tr>
-                                <th>Nombre</th>
-                                <th>Apellido</th>
-                                <th>Teléfono</th>
-                                <th>Correo</th>
-                                <th>ID Cargo</th>
-                                <th>Cargo</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+
+        <div class="table-wrapper">
+            <table class="table" id="tbdata">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Apellido</th>
+                        <th>Teléfono</th>
+                        <th>Correo Electrónico</th>
+                        <th>ID Cargo</th>
+                        <th>Rol del Sistema</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
         </div>
     </div>
+</div>
 
-    <div class="modal fade" id="modalData" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
-        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title"><i class="fas fa-user-circle mr-2"></i> Detalles del Usuario</h5>
-                    <button class="close text-white" type="button" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                </div>
-
+<div class="modal fade" id="modalData" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-user-shield"></i> Registro de Usuario</h5>
+                <button class="close text-white" type="button" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <form id="formUsuario">
                 <div class="modal-body">
-                    <form id="formUsuario">
-                        <input type="hidden" value="0" id="txtId">
-                        <div class="row">
-                            <div class="col-sm-7">
-                                <div class="form-row">
-                                    <div class="form-group col-sm-6">
-                                        <label for="txtNombre" class="label-custom">Nombre</label>
-                                        <input type="text" class="form-control input-validar" id="txtNombre" name="nombreUsuario">
-                                    </div>
-                                    <div class="form-group col-sm-6">
-                                        <label for="txtApellido" class="label-custom">Apellido</label>
-                                        <input type="text" class="form-control input-validar" id="txtApellido" name="apellidoUsuario">
-                                    </div>
+                    <input type="hidden" value="0" id="txtId">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-grid">
+                                <div class="input-box">
+                                    <label>Nombre</label>
+                                    <input type="text" class="form-control-modern input-validar" id="txtNombre" name="nombreUsuario" placeholder="Ej. Juan">
                                 </div>
-                                <div class="form-row">
-                                    <div class="form-group col-sm-6">
-                                        <label for="txtTelefono" class="label-custom">Teléfono</label>
-                                        <input type="text" class="form-control input-validar" id="txtTelefono" name="telefono">
-                                    </div>
-                                    <div class="form-group col-sm-6">
-                                        <label for="cboCargo" class="label-custom">Cargo</label>
-                                        <select class="form-control" id="cboCargo">
-                                        </select>
-                                    </div>
+                                <div class="input-box">
+                                    <label>Apellido</label>
+                                    <input type="text" class="form-control-modern input-validar" id="txtApellido" name="apellidoUsuario" placeholder="Ej. Pérez">
                                 </div>
-                                <div class="form-group">
-                                    <label for="txtCorreo" class="label-custom">Correo Electrónico</label>
-                                    <input type="email" class="form-control input-validar" id="txtCorreo" name="correo">
+                                <div class="input-box">
+                                    <label>Teléfono</label>
+                                    <input type="text" class="form-control-modern input-validar" id="txtTelefono" name="telefono" placeholder="0000-0000">
                                 </div>
-                                <div class="form-group">
-                                    <label for="txtFotoUrl" class="label-custom">URL de Imagen</label>
-                                    <input type="text" class="form-control" id="txtFotoUrl" placeholder="https://link-de-la-foto.jpg">
+                                <div class="input-box">
+                                    <label>Cargo</label>
+                                    <select class="form-control-modern" id="cboCargo"></select>
                                 </div>
-                            </div>
-
-                            <div class="col-sm-5">
-                                <div class="preview-image-container">
-                                    <img id="imgUsuario" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Foto">
-                                    <p class="small text-muted mt-3">Vista previa del perfil</p>
+                                <div class="input-box full-row">
+                                    <label>Correo Electrónico</label>
+                                    <input type="email" class="form-control-modern input-validar" id="txtCorreo" name="correo" placeholder="correo@ejemplo.com">
+                                </div>
+                                <div class="input-box full-row">
+                                    <label>URL Imagen de Perfil</label>
+                                    <input type="text" class="form-control-modern" id="txtFotoUrl" placeholder="https://...">
                                 </div>
                             </div>
                         </div>
-                    </form>
+                        <div class="col-md-4">
+                            <div class="profile-area">
+                                <label class="input-box" style="margin-bottom:10px;"><label>Vista Previa</label></label>
+                                <div class="avatar-wrapper">
+                                    <div class="avatar-inner">
+                                        <img id="imgUsuario" src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+                                    </div>
+                                </div>
+                                <p style="font-size: 0.7rem; color: var(--text-muted); text-align: center;">Formatos: JPG, PNG, WEBP</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-
                 <div class="modal-footer">
-                    <button class="btn btn-danger btn-sm" type="button" data-dismiss="modal">
-                        <i class="fas fa-times"></i> Cancelar
-                    </button>
-                    <button class="btn btn-primary btn-sm" type="button" id="btnGuardar">
-                        <i class="fas fa-save"></i> Guardar Usuario
-                    </button>
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-save" id="btnGuardar">Guardar Cambios</button>
                 </div>
-            </div>
+            </form>
         </div>
     </div>
 </div>
@@ -170,6 +367,5 @@
     <script src="~/vendor/datatables/extensiones/js/jszip.min.js"></script>
     <script src="~/vendor/datatables/extensiones/js/buttons.html5.min.js"></script>
     <script src="~/vendor/datatables/extensiones/js/buttons.print.min.js"></script>
-
     <script src="~/js/vistas/Usuario_Index.js"></script>
 }

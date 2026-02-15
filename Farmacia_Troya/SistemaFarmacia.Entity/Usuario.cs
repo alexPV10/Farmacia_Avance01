@@ -26,3 +26,18 @@ public partial class Usuario
 
     public virtual ICollection<Venta> Venta { get; set; } = new List<Venta>();
 }
+
+
+
+/*
+********************************************************************************************
+Representa la tabla "Usuario" de SQL Server en el codigo. Es el modelo base que contiene 
+toda la informacion real almacenada, incluyendo la relacion con Cargos y Ventas.
+
+CONEXIONES CLAVE:
+1. Base de Datos: Mapea directamente con las columnas de la tabla Usuario.
+2. FarmaciaTroyaContext (DAL): Es utilizado por el DBContext para realizar consultas.
+3. IUsuarioService (BLL): Es el objeto que el servicio busca, crea o edita.
+4. AccesoController (Web): De aqui se extraen los datos para crear la sesion (Claims).
+********************************************************************************************
+*/

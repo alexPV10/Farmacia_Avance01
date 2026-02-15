@@ -16,3 +16,13 @@ namespace SistemaFarmacia.DAL.Interfaces
         Task<List<Venta>> Reporte(DateTime FechaInicio, DateTime FechaFin);
     }
 }
+
+
+
+/*
+********************************************************************************************
+- QUE HACE: Define metodos especificos que el Repositorio de Ventas debe tener, como el 
+  registro de transacciones y la generacion de reportes de ingresos.
+- CONEXIONES: Extiende a 'IGenericRepository' añadiendo funciones unicas para ventas.
+********************************************************************************************
+*/

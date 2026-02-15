@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using SistemaFarmacia.BLL.Interfaces;
 using System.Security.Cryptography;
 
-
 namespace SistemaFarmacia.BLL.Implementacion
 {
     public class UtilidadesServices : IUtilidadesService
@@ -14,16 +13,26 @@ namespace SistemaFarmacia.BLL.Implementacion
         private const int Iteraciones = 10000;
         private const int LongitudSalt = 16;
         private const int LongitudHash = 32;
+
         public string GenerarClave()
         {
-            const string caratereres = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"; //cadena de caracteres Permitidos 
-            StringBuilder resultado = new StringBuilder(); //Contruir la clave 
-            Random random = new Random(); //Generación de Números Aleatorios
+            // MEJORA: Contraseña más corta y fácil de recordar (6 caracteres)
+            const string consonantes = "BCDFGHJKLMNPQRSTVWXYZ";
+            const string vocales = "AEIOU";
+            const string numeros = "0123456789";
 
-            for (int i = 0; i < 8; i++)
+            StringBuilder resultado = new StringBuilder();
+            Random random = new Random();
+
+            // Formato: Consonante + Vocal + Número (repetido 2 veces = 6 caracteres)
+            for (int i = 0; i < 2; i++)
             {
-                resultado.Append(caratereres[random.Next(caratereres.Length)]); //genera un índice aleatorio entre 0 y caracteres.Length - 1.
+                resultado.Append(consonantes[random.Next(consonantes.Length)]);
+                resultado.Append(vocales[random.Next(vocales.Length)]);
+                resultado.Append(numeros[random.Next(numeros.Length)]);
             }
+
+            // Ejemplo: "BA7KE3" - Fácil de leer y recordar
 
             return resultado.ToString();
         }
@@ -61,11 +70,10 @@ namespace SistemaFarmacia.BLL.Implementacion
 
                 return hashNuevo.SequenceEqual(hashOriginal);
             }
-            catch 
-            { 
-                return false; 
+            catch
+            {
+                return false;
             }
-
         }
     }
 }

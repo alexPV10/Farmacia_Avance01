@@ -102,3 +102,15 @@ namespace sistemaFarmacia.DAL.Implementacion
 
     }
 }
+
+
+
+/*
+********************************************************************************************
+- QUE HACE: Centraliza las operaciones basicas (CRUD) para cualquier tabla del sistema 
+  (Crear, Leer, Editar, Eliminar) usando Tipos Genericos <TEntity>.
+- CONEXIONES: 
+  1. Se conecta con 'FarmaciaTroyaContext' para ejecutar comandos en SQL.
+  2. Es utilizado por casi todos los Servicios (BLL) para manipular datos.
+********************************************************************************************
+*/

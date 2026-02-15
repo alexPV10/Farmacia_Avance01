@@ -7,17 +7,18 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Remove="wwwroot\js\vistas\dashboard.js" />
     <Content Remove="wwwroot\js\vistas\Marca_Index.js" />
     <Content Remove="wwwroot\js\vistas\Presentacion_Index.js" />
   </ItemGroup>
 
   <ItemGroup>
-    <_ContentIncludedByDefault Remove="wwwroot\js\vistas\Marca_Index.js" />
     <_ContentIncludedByDefault Remove="wwwroot\js\vistas\Presentacion_Index.js" />
   </ItemGroup>
 
   <ItemGroup>
     <None Include="wwwroot\js\vistas\Marca_Index.js" />
+    <None Include="wwwroot\js\vistas\dashboard.js" />
     <None Include="wwwroot\js\vistas\Presentacion_Index.js" />
   </ItemGroup>
 

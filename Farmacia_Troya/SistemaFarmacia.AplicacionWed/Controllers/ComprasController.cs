@@ -25,6 +25,7 @@ namespace SistemaFarmacia.AplicacionWed.Controllers
         public async Task<IActionResult> Lista()
         {
             var lista = await _compraService.Lista();
+            // Retornamos la lista mapeada si es necesario o directamente el objeto data
             return Ok(new { data = lista });
         }
 
@@ -34,27 +35,12 @@ namespace SistemaFarmacia.AplicacionWed.Controllers
             GenericResponse<VMCompra> gResponse = new GenericResponse<VMCompra>();
             try
             {
+                // Mapeo de la Vista al DTO de lógica de negocio
                 CompraRequestDto request = _mapper.Map<CompraRequestDto>(modelo);
                 Compra registrada = await _compraService.Crear(request);
+
                 gResponse.Estado = true;
                 gResponse.objeto = _mapper.Map<VMCompra>(registrada);
-            }
-            catch (Exception ex)
-            {
-                gResponse.Estado = false;
-                gResponse.Mensaje = ex.Message;
-            }
-            return Ok(gResponse);
-        }
-
-        [HttpDelete]
-        public async Task<IActionResult> Eliminar(int id) // Cambiado de idCompra a id
-        {
-            GenericResponse<string> gResponse = new GenericResponse<string>();
-            try
-            {
-                // Pasamos el 'id' al servicio
-                gResponse.Estado = await _compraService.Eliminar(id);
             }
             catch (Exception ex)
             {
@@ -72,8 +58,25 @@ namespace SistemaFarmacia.AplicacionWed.Controllers
             {
                 CompraRequestDto request = _mapper.Map<CompraRequestDto>(modelo);
                 Compra editada = await _compraService.Editar(request);
+
                 gResponse.Estado = true;
                 gResponse.objeto = _mapper.Map<VMCompra>(editada);
+            }
+            catch (Exception ex)
+            {
+                gResponse.Estado = false;
+                gResponse.Mensaje = ex.Message;
+            }
+            return Ok(gResponse);
+        }
+
+        [HttpDelete]
+        public async Task<IActionResult> Eliminar(int id)
+        {
+            GenericResponse<bool> gResponse = new GenericResponse<bool>();
+            try
+            {
+                gResponse.Estado = await _compraService.Eliminar(id);
             }
             catch (Exception ex)
             {
@@ -87,16 +90,17 @@ namespace SistemaFarmacia.AplicacionWed.Controllers
 
 
 
+/*
+********************************************************************************************
+RESUMEN DE FUNCIONAMIENTO Y CONEXIONES:
+Punto de entrada para la gestion de mercancia. Recibe datos de la vista, usa AutoMapper 
+para transformarlos en "CompraRequestDto" y los envia al servicio. Maneja el ciclo de 
+vida completo: listar, crear, editar y eliminar compras.
 
-
-/* RESUMEN:
-   Este controlador es el encargado de gestionar todas las transacciones de ingreso de mercancía. 
-   Su función principal es recibir los datos de nuevas compras (o ediciones) desde la vista, 
-   transformarlos mediante 'AutoMapper' a un formato que el sistema entienda (DTOs) y enviarlos 
-   al servicio de compras para afectar el inventario y los registros financieros.
-   
-   CARACTERÍSTICAS CLAVE:
-   - Centraliza las peticiones de la tabla de historial de compras.
-   - Maneja la lógica de guardado y actualización de lotes y precios de costo.
-   - Retorna respuestas estandarizadas para que el JavaScript muestre alertas de éxito o error.
+CONEXIONES CLAVE:
+1. ICompraService (BLL): Ejecuta la logica para afectar stock y costos.
+2. CompraRequestDto (BLL.Models): Formato intermedio usado para enviar datos al servicio.
+3. AutoMapperProfile (Utilidades): Realiza la conversion entre ViewModels y DTOs.
+4. GenericResponse (Utilidades): Envoltorio estandar para responder al JavaScript.
+********************************************************************************************
 */

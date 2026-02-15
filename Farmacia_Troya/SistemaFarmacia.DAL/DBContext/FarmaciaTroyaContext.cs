@@ -311,3 +311,21 @@ public partial class FarmaciaTroyaContext : DbContext
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 }
+
+
+
+
+/*
+********************************************************************************************
+El corazon de la capa de datos. Representa la base de datos completa en el codigo. 
+Utiliza Fluent API para configurar las reglas de las tablas (nombres, llaves primarias, 
+relaciones y tipos de datos decimales), asegurando que el codigo C# se comunique 
+correctamente con SQL Server.
+
+CONEXIONES CLAVE:
+1. SQL Server: Es el puente directo con las tablas fisicas.
+2. Capa Entity: Gestiona todas las entidades (Producto, Venta, Transaccion, etc.) como DbSets.
+3. DashBoardController: Se inyecta aqui para realizar consultas directas de resumen.
+4. Program.cs: Se registra para que el sistema sepa a que base de datos conectarse.
+********************************************************************************************
+*/

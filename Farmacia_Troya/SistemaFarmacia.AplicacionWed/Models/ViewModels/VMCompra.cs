@@ -7,67 +7,30 @@
         public string? NombreProducto { get; set; }
         public int IdProveedor { get; set; }
         public string? NombreProveedor { get; set; }
-        public int CantidadProductosCompra { get; set; }
-
-        // Este campo recibe el Total de la factura ($18.00)
-        public decimal Precio { get; set; }
-        // Este campo recibe el Precio de Venta Unitario ($0.18)
-        public decimal PrecioVenta { get; set; }
-
+        public int? CantidadProductosCompra { get; set; }
+        public decimal? TotalCompra { get; set; } // Aquí se guardarán los 18.00
+        public decimal Precio { get; set; }      // Aquí se guardará el precio de venta
         public string? LoteProveedor { get; set; }
         public string? LoteInterno { get; set; }
         public string? FechaVencimiento { get; set; }
         public string? FechaHoraCompra { get; set; }
-        public string? NombreMarca { get; set; }
-        public string? TipoPresentacion { get; set; }
-        public decimal TotalCompra { get; set; } // Para mostrar en la tabla
     }
 }
 
-/*using System;
 
-namespace SistemaFarmacia.AplicacionWed.Models.ViewModels
-{
-    public class VMCompra
-    {
-        public int IdCompra { get; set; }
-        public int IdProducto { get; set; }
-        public string? NombreProducto { get; set; }
-        public int IdProveedor { get; set; }
-        public string? NombreProveedor { get; set; }
 
-        // Propiedad corregida para el AutoMapper
-        public int CantidadProductosCompra { get; set; }
+/*
+********************************************************************************************
+Modelo de vista diseñado para la interfaz de compras. Adapta los datos complejos de la 
+base de datos (como fechas y IDs) a formatos de texto simples para mostrar en tablas 
+y capturar informacion desde el formulario de entrada de productos.
 
-        public decimal Precio { get; set; }
-        public decimal PrecioVenta { get; set; }
-        public string? LoteProveedor { get; set; }
-        public string? LoteInterno { get; set; }
-        public string? FechaHoraCompra { get; set; }
-        public string? FechaVencimiento { get; set; }
-        public string? NombreMarca { get; set; }
-        public string? TipoPresentacion { get; set; }
-    }
-}
+CONEXIONES CLAVE:
+1. Compras/Index.cshtml: Se vincula con los campos del formulario y la tabla de historial.
+2. ComprasController: Recibe este objeto desde la vista para iniciar el proceso de guardado.
+3. AutoMapper: Se utiliza para transformar este modelo hacia el DTO de logica de negocio.
+********************************************************************************************
 */
 
-/*namespace SistemaFarmacia.AplicacionWed.Models.ViewModels
-{
-    public class VMCompra
-    {
-        public int IdCompra { get; set; }
-        public int IdProducto { get; set; }
-        public int IdProveedor { get; set; }
-        public int Cantidad { get; set; } // El JS envía cantidadProductosCompra, lo corregiremos en el Profile
-        public decimal Precio { get; set; }
-        public decimal PrecioVenta { get; set; }
-        public string LoteProveedor { get; set; }
-        public string LoteInterno { get; set; }
-        public string FechaHoraCompra { get; set; }
-        public string FechaVencimiento { get; set; }
 
-        // Propiedades para la tabla (DataTable)
-        public string NombreProducto { get; set; }
-        public string NombreProveedor { get; set; }
-    }
-}*/
+

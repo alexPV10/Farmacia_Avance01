@@ -13,33 +13,17 @@ namespace SistemaFarmacia.BLL.Interfaces
     }
 }
 
-/*using SistemaFarmacia.BLL.Models;
-using SistemaFarmacia.Entity;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace SistemaFarmacia.BLL.Interfaces
-{
-    public interface ICompraService
-    {
-        Task<List<CompraListaDto>> Lista();
 
-        Task<Compra> Crear(CompraRequestDto entidad); //se cambio de Compra a CompraRequestDto
+/*
+********************************************************************************************
+Define las reglas de negocio para el ingreso de mercancia. Establece los metodos 
+necesarios para listar, crear, editar y eliminar compras, asegurando que se utilicen 
+DTOs para el intercambio de informacion entre la web y la logica.
 
-        Task<Compra> Editar(Compra entidad);
-
-        //Task<bool> Eliminar(int idCompra);
-
-    }
-}
-*/
-
-/* Interfaz de Servicio de Compras:
-   Define el contrato de operaciones de negocio para el módulo de compras. 
-   Establece los métodos necesarios para listar registros (usando DTOs), 
-   registrar nuevas compras (mediante objetos de solicitud especializados) 
-   y actualizar la información existente en el sistema.
+CONEXIONES CLAVE:
+1. CompraService.cs (BLL): Implementa la logica real (ajuste de stock y precios).
+2. ComprasController (Web): Consume estos metodos para procesar las peticiones del usuario.
+3. CompraRequestDto / CompraListaDto: Formatos de datos obligatorios para estas tareas.
+********************************************************************************************
 */

@@ -78,3 +78,19 @@ namespace SistemaFarmacia.BLL.Implementacion
        
     }
 }
+
+
+
+
+/*
+********************************************************************************************
+Contiene la logica de negocio para las presentaciones de productos. Su trabajo es 
+asegurarse de que los datos sean correctos antes de mandarlos a la base de datos. 
+Si algo falla, lanza excepciones personalizadas (TaskCanceledException) para avisar al usuario.
+
+CONEXIONES CLAVE:
+1. IGenericRepository: Lo usa para comunicarse con la base de datos de forma generica.
+2. Presentacione (Entity): Es el objeto que manipula y llena con informacion.
+3. IPresentacionService: Es la interfaz que hereda para asegurar que cumple el contrato.
+********************************************************************************************
+*/

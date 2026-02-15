@@ -19,3 +19,19 @@ namespace SistemaFarmacia.BLL.Interfaces
         Task<bool> Eliminar(int id);
     }
 }
+
+
+
+/*
+********************************************************************************************
+Define que operaciones se pueden realizar (Login, Encriptado, CRUD) sin detallar el codigo interno, 
+asegurando que el Controlador y el Servicio hablen el mismo idioma.
+
+CONEXIONES CLAVE:
+1. UsuarioService.cs (BLL): Es quien cumple y programa estas funciones.
+2. Acceso/UsuarioControllers (Web): Usan esta interfaz para pedir acciones al sistema.
+3. Usuario.cs (Entity): Es el objeto principal que fluye a traves de estos metodos.
+4. Dependencia.cs (IOC): Vincula esta interfaz con su implementacion real para que 
+   el proyecto funcione.
+********************************************************************************************
+*/

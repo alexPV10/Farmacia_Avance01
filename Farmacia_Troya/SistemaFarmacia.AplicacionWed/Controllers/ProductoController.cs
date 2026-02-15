@@ -4,6 +4,10 @@ using SistemaFarmacia.AplicacionWed.Models.ViewModels;
 using SistemaFarmacia.AplicacionWed.Utilidades.Response;
 using AutoMapper;
 using SistemaFarmacia.Entity;
+using SistemaFarmacia.BLL.Models;
+using Microsoft.EntityFrameworkCore;
+using SistemaFarmacia.DAL.DBContext; // Agregar este using
+using Microsoft.EntityFrameworkCore; // Agregar este using
 
 namespace SistemaFarmacia.AplicacionWed.Controllers
 {
@@ -11,11 +15,16 @@ namespace SistemaFarmacia.AplicacionWed.Controllers
     {
         private readonly IProductoService _productoService;
         private readonly IMapper _mapper;
+        private readonly FarmaciaTroyaContext _context;
 
-        public ProductoController(IProductoService productoService, IMapper mapper)
+        public ProductoController(
+            IProductoService productoService,
+            IMapper mapper,
+            FarmaciaTroyaContext context) // AGREGAR ESTE PARÁMETRO
         {
             _productoService = productoService;
             _mapper = mapper;
+            _context = context; // ASIGNARLO AQUÍ
         }
 
         public IActionResult Index() => View();
@@ -24,9 +33,65 @@ namespace SistemaFarmacia.AplicacionWed.Controllers
         public async Task<IActionResult> Lista()
         {
             var listaDto = await _productoService.Lista();
-            // El DTO ya trae Cantidad y Precio calculados desde BLL
             var listaVM = _mapper.Map<List<VMProducto>>(listaDto);
             return Json(new { data = listaVM });
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> ObtenerPrecioActual(int idProducto)
+        {
+            try
+            {
+                var precioProducto = await _context.PrecioProductos
+                    .Where(pp => pp.IdProducto == idProducto)
+                    .OrderByDescending(pp => pp.IdPrecioProducto)
+                    .FirstOrDefaultAsync();
+
+                if (precioProducto == null)
+                {
+                    Console.WriteLine($"No se encontró precio para producto ID: {idProducto}");
+                    return Json(new { idPrecioProducto = 0, precio = 0m });
+                }
+
+                Console.WriteLine($"Precio encontrado: Producto={idProducto}, IdPrecioProducto={precioProducto.IdPrecioProducto}, Precio={precioProducto.Precio}");
+                return Json(new
+                {
+                    idPrecioProducto = precioProducto.IdPrecioProducto,
+                    precio = precioProducto.Precio
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error en ObtenerPrecioActual: {ex.Message}");
+                return Json(new { idPrecioProducto = 0, precio = 0m });
+            }
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> ObtenerProductos(string busqueda)
+        {
+            try
+            {
+                var listaDto = await _productoService.Lista();
+
+                // FORMATO CORRECTO PARA SELECT2
+                var resultado = listaDto
+                    .Where(p => p.NombreProducto.Contains(busqueda ?? "", StringComparison.OrdinalIgnoreCase))
+                    .Select(p => new {
+                        id = p.IdProducto,           // Select2 necesita "id"
+                        text = p.NombreProducto,     // Select2 necesita "text"
+                        precio = p.Precio ?? 0,
+                        stock = p.Cantidad ?? 0      // Agregar stock para validación
+                    }).ToList();
+
+                return Json(resultado);
+            }
+            catch (Exception ex)
+            {
+                return Json(new List<object>()); // Retorna lista vacía si hay error
+            }
         }
 
         [HttpPost]
@@ -84,13 +149,43 @@ namespace SistemaFarmacia.AplicacionWed.Controllers
 }
 
 
-/* RESUMEN:
-   Este controlador actúa como el administrador del catálogo de productos. 
-   Se encarga de procesar las solicitudes para listar, crear, editar o dar de baja 
-   los medicamentos e insumos de la farmacia. 
 
-   CARACTERÍSTICAS CLAVE:
-   - Coordina con el Servicio de Productos (BLL) para validar la información.
-   - Utiliza 'AutoMapper' para separar la lógica de base de datos de la lógica de visualización.
-   - Entrega la lista de productos necesaria para llenar los selectores en otros módulos (como Compras).
+
+/*
+********************************************************************************************
+RESUMEN DE FUNCIONAMIENTO:
+Es el controlador mas complejo y vital del sistema. Gestiona el ciclo de vida de los 
+productos, integrando informacion de marcas, presentaciones, precios y existencias. 
+Permite que el resto del sistema (Ventas y Compras) tenga datos precisos y actualizados.
+
+CONEXIONES CLAVE Y PARA QUE SIRVEN:
+
+1. IProductoService (BLL): 
+   - Realiza las operaciones de guardado y edicion, aplicando las reglas de negocio 
+     antes de tocar la base de datos.
+
+2. FarmaciaTroyaContext (DAL): 
+   - Se conecta directamente para consultas de alto rendimiento, como extraer el 
+     precio mas reciente de la tabla "PrecioProductos" sin intermediarios.
+
+3. Producto y PrecioProducto (Entities): 
+   - Son las tablas reales de SQL. El controlador las usa para buscar la informacion 
+     financiera y descriptiva de cada medicamento.
+
+4. VMProducto, VMMarca y VMPresentacione (ViewModels): 
+   - El controlador los utiliza mediante AutoMapper para "armar" un objeto completo 
+     que el usuario pueda entender (mostrando nombres en lugar de simples IDs).
+
+5. AutoMapper (Utilidades): 
+   - Crucial para traducir las entidades complejas de la base de datos a modelos 
+     de vista simples que cargan rapido en el navegador.
+
+6. GenericResponse (Utilidades): 
+   - Estandariza las respuestas de exito o error para que el frontend pueda 
+     mostrar notificaciones claras al usuario.
+
+7. Select2 / JavaScript (Web): 
+   - El metodo "ObtenerProductos" sirve especificamente para que los buscadores 
+     de la web puedan filtrar productos por nombre en tiempo real mientras se escribe.
+********************************************************************************************
 */

@@ -21,3 +21,14 @@ namespace SistemaFarmacia.DAL.Interfaces
         Task<IQueryable<TEntity>> Consultar(Expression<Func<TEntity,bool>>filtro = null);
     }
 }
+
+
+
+
+/*
+********************************************************************************************
+- QUE HACE: Define el plano estructural (metodos) que cualquier repositorio debe cumplir 
+  para consultar o modificar datos en el sistema.
+- CONEXIONES: Es la base de 'GenericRepository' y define las reglas para la capa DAL.
+********************************************************************************************
+*/

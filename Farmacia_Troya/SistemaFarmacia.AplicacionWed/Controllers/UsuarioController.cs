@@ -186,3 +186,40 @@ namespace SistemaFarmacia.AplicacionWed.Controllers
         }
     }
 }
+
+
+
+/*
+********************************************************************************************
+RESUMEN DE FUNCIONAMIENTO:
+Gestiona todo lo relacionado con el personal de la farmacia. Tiene dos tareas principales:
+1. Autogestion: Permite que el usuario logueado cambie su perfil y su contraseña.
+2. Administracion: Permite crear, editar, listar y eliminar empleados, asignandoles 
+   un cargo especifico (como Administrador o Vendedor).
+
+CONEXIONES CLAVE Y PARA QUE SIRVEN:
+
+1. IUsuarioService (BLL):
+   - Es el encargado de la logica de seguridad, como guardar nuevos usuarios y 
+     validar el cambio de contraseñas.
+
+2. ICargoService (BLL):
+   - Se conecta para traer la lista de puestos disponibles (Cargos) y poder 
+     asignarlos a los empleados en los formularios.
+
+3. FarmaciaTroyaContext (DAL):
+   - Se usa directamente para listar usuarios junto con su cargo (usando Include), 
+     lo que permite mostrar el nombre del puesto en lugar de solo un numero.
+
+4. VMUsuario y VMcargo (ViewModels):
+   - Son los moldes que transportan la informacion del empleado y su puesto 
+     hacia la pagina web de forma segura.
+
+5. Newtonsoft.Json:
+   - Se utiliza especificamente en el cambio de contraseña para leer los datos 
+     dinamicos que llegan desde el navegador.
+
+6. AutoMapper:
+   - Traduce los datos entre los modelos de la vista y las entidades de la base de datos.
+********************************************************************************************
+*/

@@ -17,18 +17,16 @@ namespace SistemaFarmacia.AplicacionWed.Controllers
             _usuarioServicio = usuarioServicio;
         }
 
-        // Este es para cargar la página (GET)
         public IActionResult Login()
         {
-            if (User.Identity.IsAuthenticated) return RedirectToAction("Index", "Home");
+            if (User.Identity.IsAuthenticated)
+                return RedirectToAction("Index", "Home");
             return View();
         }
 
-        // Este es para procesar el formulario (POST)
         [HttpPost]
         public async Task<IActionResult> Login(VMUsuarioLogin modelo)
         {
-            // ValidarCredenciales ahora incluye "IdCargoNavigation" internamente
             Usuario usuarioEncontrado = await _usuarioServicio.ValidarCrendenciales(modelo.Correo, modelo.Clave);
 
             if (usuarioEncontrado == null)
@@ -37,7 +35,6 @@ namespace SistemaFarmacia.AplicacionWed.Controllers
                 return View();
             }
 
-            // IMPORTANTE: Obtenemos el nombre del cargo desde la base de datos
             string nombreCargo = usuarioEncontrado.IdCargoNavigation?.cargo ?? "Sin Cargo";
 
             var claims = new List<Claim> {
@@ -68,17 +65,57 @@ namespace SistemaFarmacia.AplicacionWed.Controllers
 
         public async Task<IActionResult> Salir()
         {
+            // 1. Cerrar sesión
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+            // 2. 🔥 FORZAR QUE EL NAVEGADOR NO GUARDE CACHÉ 🔥
+            Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
+            Response.Headers["Pragma"] = "no-cache";
+            Response.Headers["Expires"] = "0";
+
+            // 3. Redirigir al login
             return RedirectToAction("Login", "Acceso");
         }
     }
 }
 
 
-/* 
-   Gestiona el ciclo de vida de la sesión del usuario. 
-   Valida credenciales contra la base de datos y utiliza Claims para almacenar 
-   la información del usuario (Nombre, Rol, Foto) en una cookie de autenticación segura. 
-   Controla el acceso denegando la entrada al Login si ya existe una sesión activa 
-   y permite el cierre de sesión mediante SignOutAsync.
+/*
+********************************************************************************************
+RESUMEN DE FUNCIONAMIENTO Y CONEXIONES - ACCESO CONTROLLER
+
+DESCRIPCION:
+Este controlador gestiona el ingreso y salida de usuarios del sistema FarmaciaTroya. 
+Utiliza autenticacion por Cookies para mantener la sesion activa y protege el acceso 
+redirigiendo a los usuarios no autenticados hacia la pantalla de Login.
+
+CONEXIONES CON OTROS ARCHIVOS:
+
+1. CAPA BLL (Interfaz):
+   - IUsuarioService: Se conecta con este archivo para usar el metodo "ValidarCrendenciales".
+     Es el que procesa la busqueda del usuario y la verificacion de la contraseña.
+
+2. CAPA MODELS (ViewModels):
+   - VMUsuarioLogin: Utiliza esta clase para recibir el Correo, la Clave y el estado 
+     de "MantenerSesion" desde el formulario de la vista.
+
+3. CAPA ENTITY (Entidades):
+   - Usuario: Es la entidad que recibe desde el servicio. De aqui extrae los datos 
+     para los Claims (ID, Nombre, Email, FotoUrl) y la navegacion "IdCargoNavigation" 
+     para obtener el nombre del cargo/rol.
+
+4. CONFIGURACION (Program.cs):
+   - Se conecta logicamente con las politicas definidas en Program.cs, como el 
+     "LoginPath" (/Acceso/Login) y el tiempo de expiracion de la cookie (20 minutos).
+
+5. FLUJO DE NAVEGACION:
+   - Login (GET): Si el usuario ya esta autenticado, lo manda directo al Index de Home.
+   - Login (POST): Si los datos son validos, crea la cookie y lo manda al Index de Home.
+   - Salir: Limpia la cookie, borra el cache del navegador y regresa al Login.
+
+6. CAPA WEB (Vistas y Scripts):
+   - Views/Acceso/Login.cshtml: Es la interfaz donde el usuario ingresa sus datos.
+   - HomeController: Es el destino al que se redirige al usuario una vez que el acceso es 
+     concedido.
+********************************************************************************************
 */

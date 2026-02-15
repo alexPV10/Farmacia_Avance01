@@ -5,121 +5,545 @@
 
 @section Estilos {
     <link href="~/vendor/select2/select2.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <style>
-        .select2-container .select2-selection--single {
-            height: 31px !important;
+        /* Variables CSS */
+        :root {
+            --primary-color: #1a336b;
+            --secondary-color: #4e73df;
+            --accent-color: #36b9cc;
+            --success-color: #1cc88a;
+            --light-bg: #f8f9fc;
+            --border-radius: 12px;
+            --box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
         }
 
-        .select2-container--default .select2-selection--single .select2-selection__render {
-            line-height: 31px !important;
-            font-size: 0.875rem;
+        /* Tarjetas modernas */
+        .card-modern {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            transition: var(--transition);
+            margin-bottom: 1.5rem;
+        }
+
+            .card-modern:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+            }
+
+        .card-header-modern {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #2a4a8c 100%);
+            border-bottom: none;
+            padding: 1.25rem 1.5rem;
+        }
+
+            .card-header-modern h6 {
+                font-weight: 600;
+                letter-spacing: 0.3px;
+            }
+
+        .card-body-modern {
+            padding: 1.5rem;
+        }
+
+        /* Select2 modernizado */
+        .select2-modern .select2-container .select2-selection--single {
+            height: 48px !important;
+            border: 2px solid #e3e6f0 !important;
+            border-radius: 10px !important;
+            background-color: white;
+            transition: var(--transition);
+        }
+
+        .select2-modern .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 44px !important;
+            font-size: 0.95rem;
+            color: #5a5c69;
+            padding-left: 15px;
+        }
+
+        .select2-modern .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 46px !important;
+            right: 10px;
+        }
+
+        .select2-modern .select2-container--default.select2-container--focus .select2-selection--single {
+            border-color: var(--accent-color) !important;
+            box-shadow: 0 0 0 3px rgba(54, 185, 204, 0.15);
+        }
+
+        /* Inputs modernos */
+        .input-modern {
+            border: 2px solid #e3e6f0;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            height: 48px;
+        }
+
+            .input-modern:focus {
+                border-color: var(--accent-color);
+                box-shadow: 0 0 0 3px rgba(54, 185, 204, 0.15);
+                outline: none;
+            }
+
+        .label-modern {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+            .label-modern i {
+                margin-right: 8px;
+                font-size: 0.9rem;
+            }
+
+        /* Tabla moderna */
+        .table-modern {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+            .table-modern thead th {
+                background: linear-gradient(135deg, var(--primary-color) 0%, #2a4a8c 100%);
+                color: white;
+                font-weight: 600;
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                border: none;
+                padding: 1rem 1.25rem;
+            }
+
+            .table-modern tbody tr {
+                border-bottom: 1px solid #f0f0f0;
+                transition: var(--transition);
+            }
+
+                .table-modern tbody tr:hover {
+                    background-color: rgba(78, 115, 223, 0.05);
+                    transform: translateX(5px);
+                }
+
+            .table-modern tbody td {
+                padding: 1rem 1.25rem;
+                vertical-align: middle;
+                border: none;
+            }
+
+        /* Botones modernos */
+        .btn-modern {
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: var(--transition);
+            border: none;
+        }
+
+        .btn-success-modern {
+            background: linear-gradient(135deg, var(--success-color) 0%, #17a673 100%);
+            color: white;
+            font-size: 1.1rem;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+        }
+
+            .btn-success-modern:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 15px rgba(28, 200, 138, 0.3);
+                color: white;
+            }
+
+        .btn-danger-modern {
+            background: linear-gradient(135deg, #e74a3b 0%, #c0392b 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+            .btn-danger-modern:hover {
+                transform: scale(1.05);
+                color: white;
+            }
+
+        /* Contador de productos */
+        .contador-modern {
+            background: linear-gradient(135deg, var(--accent-color) 0%, #2a9cb1 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 0.4rem 1rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 6px rgba(54, 185, 204, 0.2);
+        }
+
+        /* Panel de resumen moderno */
+        .resumen-item {
+            background-color: var(--light-bg);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: var(--transition);
+        }
+
+            .resumen-item:hover {
+                background-color: #eef2f9;
+            }
+
+        .total-final {
+            background: linear-gradient(135deg, #f8f9fc 0%, #e9ecef 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-left: 5px solid var(--success-color);
+        }
+
+        /* Estado sin productos */
+        .empty-state {
+            padding: 3rem 2rem;
+            text-align: center;
+            border-radius: 12px;
+            background-color: #f9fafc;
+            border: 2px dashed #d1d3e2;
+            transition: var(--transition);
+        }
+
+            .empty-state:hover {
+                border-color: var(--accent-color);
+                background-color: #f0f7ff;
+            }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            color: #d1d3e2;
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .empty-state:hover .empty-state-icon {
+            color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        /* Animaciones */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        /* Indicadores de campos obligatorios */
+        .required-field::after {
+            content: " *";
+            color: #e74a3b;
+            font-weight: bold;
+        }
+
+        /* Estilo para DUI salvadoreño */
+        .dui-format {
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+
+        /* Responsividad mejorada */
+        @@media (max-width: 768px) {
+            .card-body-modern {
+                padding: 1rem;
+            }
+
+            .table-modern thead th,
+            .table-modern tbody td {
+                padding: 0.75rem;
+            }
+
+            .btn-success-modern {
+                padding: 0.85rem 1.5rem;
+                font-size: 1rem;
+            }
+
+            .empty-state {
+                padding: 2rem 1rem;
+            }
         }
     </style>
 }
 
-<div class="row">
-    <div class="col-sm-8">
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="card shadow mb-4">
-                    <div class="card-header py-3 bg-second-primary">
-                        <h6 class="m-0 font-weight-bold text-white">Cliente</h6>
+<div class="container-fluid">
+    <div class="row">
+        <!-- COLUMNA IZQUIERDA - CLIENTE Y PRODUCTOS -->
+        <div class="col-lg-8">
+            <!-- TARJETA DE CLIENTE MODERNA -->
+            <div class="card card-modern">
+                <div class="card-header card-header-modern">
+                    <h6 class="m-0 font-weight-bold text-white">
+                        <i class="fas fa-user-tag mr-2"></i>Datos del Cliente
+                    </h6>
+                </div>
+                <div class="card-body card-body-modern">
+                    <div class="form-row">
+                        <!-- Documento (DUI Salvadoreño) -->
+                        <div class="form-group col-md-6">
+                            <label class="label-modern">
+                                <i class="fas fa-id-card"></i>Documento (Opcional)
+                            </label>
+                            <input type="text" class="form-control input-modern dui-format" id="txtDocumentoCliente"
+                                   placeholder="Ej: 12345678-9">
+                            <small class="form-text text-muted mt-2">
+                                <i class="fas fa-info-circle mr-1"></i>DUI: 8 dígitos, guión, 1 dígito
+                            </small>
+                        </div>
+
+                        <!-- Nombre del Cliente -->
+                        <div class="form-group col-md-6">
+                            <label class="label-modern required-field">
+                                <i class="fas fa-user-circle"></i>Nombre Completo
+                            </label>
+                            <input type="text" class="form-control input-modern" id="txtNombreCliente"
+                                   placeholder="Nombre del cliente" value="CONSUMIDOR FINAL" required>
+                            <small class="form-text text-muted mt-2">
+                                <i class="fas fa-lightbulb mr-1"></i>Dejar como "CONSUMIDOR FINAL" si no se especifica
+                            </small>
+                        </div>
                     </div>
-                    <div class="card-body">
-                        <div class="form-row">
-                            <div class="form-group col-sm-6">
-                                <input type="text" class="form-control form-control-sm" id="txtDocumentoCliente" placeholder="numero documento">
-                            </div>
-                            <div class="form-group col-sm-6">
-                                <input type="text" class="form-control form-control-sm" id="txtNombreCliente" placeholder="nombre completo">
-                            </div>
+                </div>
+            </div>
+
+            <!-- TARJETA DE PRODUCTOS MODERNA -->
+            <div class="card card-modern">
+                <div class="card-header card-header-modern d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-white">
+                        <i class="fas fa-shopping-basket mr-2"></i>Productos a Vender
+                    </h6>
+                    <span class="contador-modern" id="contadorProductos">
+                        <i class="fas fa-cube mr-1"></i><span>0 productos</span>
+                    </span>
+                </div>
+                <div class="card-body card-body-modern">
+                    <!-- BUSCADOR DE PRODUCTOS MODERNO -->
+                    <div class="form-group select2-modern">
+                        <label class="label-modern">
+                            <i class="fas fa-search-plus"></i>Buscar Producto para Agregar
+                        </label>
+                        <select class="form-control" id="cboBuscarProducto"></select>
+                        <small class="form-text text-muted mt-2">
+                            <i class="fas fa-keyboard mr-1"></i>Escriba el nombre o código del producto y selecciónelo
+                        </small>
+                    </div>
+
+                    <!-- TABLA DE PRODUCTOS AGREGADOS - MODERNA -->
+                    <div class="table-responsive mt-4">
+                        <table class="table table-modern" id="tbProducto" style="display: none;">
+                            <thead>
+                                <tr>
+                                    <th width="60px" class="text-center">Acción</th>
+                                    <th>Producto</th>
+                                    <th width="120px" class="text-center">Cantidad</th>
+                                    <th width="140px" class="text-right">Precio Unitario</th>
+                                    <th width="140px" class="text-right">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Los productos se agregarán aquí dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ESTADO VACÍO MODERNO -->
+                    <div id="sinProductos" class="empty-state fade-in">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-cart-plus"></i>
+                        </div>
+                        <h4 class="text-muted mb-3">Carrito de Venta Vacío</h4>
+                        <p class="text-muted mb-4">
+                            Use el buscador superior para agregar productos a la venta.
+                            Puede buscar por nombre, código o categoría.
+                        </p>
+                        <div class="mt-4">
+                            <span class="badge badge-pill badge-light mr-2">
+                                <i class="fas fa-mouse-pointer mr-1"></i>Seleccione producto
+                            </span>
+                            <span class="badge badge-pill badge-light mr-2">
+                                <i class="fas fa-plus mr-1"></i>Agregar automáticamente
+                            </span>
+                            <span class="badge badge-pill badge-light">
+                                <i class="fas fa-edit mr-1"></i>Ajustar cantidades
+                            </span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="card shadow mb-4">
-                    <div class="card-header py-3 bg-second-primary">
-                        <h6 class="m-0 font-weight-bold text-white">Productos</h6>
+        <!-- COLUMNA DERECHA - RESUMEN Y ACCIONES -->
+        <div class="col-lg-4">
+            <!-- RESUMEN DE VENTA MODERNO -->
+            <div class="card card-modern">
+                <div class="card-header card-header-modern">
+                    <h6 class="m-0 font-weight-bold text-white">
+                        <i class="fas fa-file-invoice-dollar mr-2"></i>Resumen de Venta
+                    </h6>
+                </div>
+                <div class="card-body card-body-modern">
+                    <!-- FORMA DE PAGO -->
+                    <div class="form-group mb-4">
+                        <label class="label-modern required-field">
+                            <i class="fas fa-wallet"></i>Forma de Pago
+                        </label>
+                        <select class="form-control input-modern" id="cboFormaPago" required>
+                            <option value="">Cargando formas de pago...</option>
+                        </select>
                     </div>
-                    <div class="card-body">
-                        <div class="form-row">
-                            <div class="form-group col-sm-12">
-                                <select class="form-control form-control-sm" id="cboBuscarProducto">
-                                    <option value=""></option>
-                                </select>
+
+                    <div class="dropdown-divider my-4"></div>
+
+                    <!-- TOTALES CON DISEÑO MODERNO -->
+                    <div class="pt-2">
+                        <!-- Subtotal -->
+                        <div class="resumen-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="font-weight-bold text-dark">Sub Total</span>
+                                    <small class="d-block text-muted">Suma de productos sin impuestos</small>
+                                </div>
+                                <div>
+                                    <span class="font-weight-bold h5 text-primary" id="lblSubTotal">$0.00</span>
+                                </div>
                             </div>
                         </div>
+
+                        <!-- IVA -->
+                        <div class="resumen-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="font-weight-bold text-dark">IVA (18%)</span>
+                                    <small class="d-block text-muted">Impuesto al valor agregado</small>
+                                </div>
+                                <div>
+                                    <span class="font-weight-bold h5 text-info" id="lblIGV">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total a Pagar -->
+                        <div class="total-final mt-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="font-weight-bold h5 text-dark">TOTAL A PAGAR</span>
+                                    <small class="d-block text-muted">Incluye todos los impuestos</small>
+                                </div>
+                                <div>
+                                    <span class="font-weight-bold display-5 text-success" id="lblTotal">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTÓN PARA TERMINAR VENTA - DISEÑO MODERNO -->
+            <div class="card card-modern">
+                <div class="card-body card-body-modern text-center p-4">
+                    <button class="btn btn-success-modern btn-modern btn-block mb-3" id="btnTerminarVenta">
+                        <i class="fas fa-check-circle fa-lg mr-2"></i>
+                        <span class="h5">CONFIRMAR VENTA</span>
+                    </button>
+                    <small class="text-muted d-block">
+                        <i class="fas fa-shield-alt mr-1"></i>La venta se registrará en el sistema y se generará el comprobante
+                    </small>
+
+                    <!-- Acciones rápidas -->
+                    <div class="mt-4 pt-3 border-top">
                         <div class="row">
-                            <div class="col-sm-12">
-                                <table class="table table-striped table-sm" id="tbProducto">
-                                    <thead>
-                                        <tr>
-                                            <th></th>
-                                            <th>Producto</th>
-                                            <th>Cantidad</th>
-                                            <th>Precio</th>
-                                            <th>Total</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody></tbody>
-                                </table>
+                            <div class="col-6">
+                                <button class="btn btn-outline-secondary btn-modern btn-sm w-100" id="btnLimpiar">
+                                    <i class="fas fa-broom mr-1"></i>Limpiar
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button class="btn btn-outline-primary btn-modern btn-sm w-100" id="btnImprimir">
+                                    <i class="fas fa-print mr-1"></i>Vista Previa
+                                </button>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-sm-4">
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="card shadow mb-4">
-                    <div class="card-header py-3 bg-second-primary">
-                        <h6 class="m-0 font-weight-bold text-white">Detalle</h6>
-                    </div>
-                    <div class="card-body">
-                        <div class="input-group input-group-sm mb-3">
-                            <div class="input-group-prepend">
-                                <label class="input-group-text" for="cboFormaPago">Pago</label>
-                            </div>
-                            <select class="custom-select" id="cboFormaPago">
-                            </select>
-                        </div>
-                        <div class="input-group input-group-sm mb-3">
-                            <div class="input-group-prepend">
-                                <span class="input-group-text">Sub Total</span>
-                            </div>
-                            <input type="text" class="form-control text-right" id="txtSubTotal" disabled value="0.00">
-                        </div>
-                        <div class="input-group input-group-sm mb-3">
-                            <div class="input-group-prepend">
-                                <span class="input-group-text">IGV(18%)</span>
-                            </div>
-                            <input type="text" class="form-control text-right" id="txtIGV" disabled value="0.00">
-                        </div>
-                        <div class="input-group input-group-sm mb-3">
-                            <div class="input-group-prepend">
-                                <span class="input-group-text">Total</span>
-                            </div>
-                            <input type="text" class="form-control text-right" id="txtTotal" disabled value="0.00">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+            <!-- INFORMACIÓN ADICIONAL MODERNA -->
+            <div class="card card-modern mt-4">
+                <div class="card-body card-body-modern">
+                    <h6 class="font-weight-bold text-primary mb-3 d-flex align-items-center">
+                        <i class="fas fa-info-circle mr-2"></i>Información de la Venta
+                    </h6>
 
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="card shadow">
-                    <div class="card-body">
-                        <button class="btn btn-success btn-sm btn-block" id="btnTerminarVenta">
-                            <i class="fas fa-check"></i> Terminar Venta
-                        </button>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mr-3" style="width: 36px; height: 36px;">
+                                    <i class="fas fa-calendar"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-muted">Fecha</div>
+                                    <div class="font-weight-bold">@DateTime.Now.ToString("dd/MM/yyyy")</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-6 mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center mr-3" style="width: 36px; height: 36px;">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-muted">Hora</div>
+                                    <div class="font-weight-bold">@DateTime.Now.ToString("hh:mm tt")</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center mr-3" style="width: 36px; height: 36px;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-muted">Usuario</div>
+                                    <div class="font-weight-bold">Sistema</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle bg-warning text-white d-flex align-items-center justify-content-center mr-3" style="width: 36px; height: 36px;">
+                                    <i class="fas fa-store"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-muted">Sucursal</div>
+                                    <div class="font-weight-bold">Principal</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -130,6 +554,51 @@
 @section Scripts {
     <script src="~/vendor/select2/select2.min.js"></script>
     <script src="~/vendor/select2/es.min.js"></script>
-    <script src="~/vendor/loadingoverlay/loadingoverlay.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <script src="~/js/vistas/Venta_Nueva.js"></script>
+
+    <script>
+        // Script adicional para mejorar la experiencia (sin modificar la lógica existente)
+        document.addEventListener('DOMContentLoaded', function () {
+            // Formato automático para DUI salvadoreño
+            const duiInput = document.getElementById('txtDocumentoCliente');
+            if (duiInput) {
+                duiInput.addEventListener('input', function (e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length > 8) {
+                        value = value.substring(0, 8) + '-' + value.substring(8, 9);
+                    }
+                    e.target.value = value;
+                });
+            }
+
+            // Efecto hover mejorado para tarjetas
+            const cards = document.querySelectorAll('.card-modern');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function () {
+                    this.style.transform = 'translateY(-5px)';
+                });
+
+                card.addEventListener('mouseleave', function () {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+
+            // Inicializar Select2 con diseño mejorado
+            $('#cboBuscarProducto').select2({
+                placeholder: "Buscar producto por nombre o código...",
+                language: "es",
+                width: '100%',
+                theme: "default"
+            });
+
+            $('#cboFormaPago').select2({
+                placeholder: "Seleccione forma de pago",
+                language: "es",
+                width: '100%',
+                theme: "default"
+            });
+        });
+    </script>
 }

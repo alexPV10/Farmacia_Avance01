@@ -34,9 +34,19 @@ namespace SistemaFarmacia.BLL.Implementacion
 
         public async Task<Usuario> Crear(Usuario modelo)
         {
+            // MEJORA: Guardar la clave plana para mostrarla al usuario
             string claveGenerada = _utilidadesService.GenerarClave();
             modelo.Contrasena = _utilidadesService.EncriptarClave(claveGenerada);
-            return await _usuarioRepositorio.Crear(modelo);
+
+            // MEJORA: Crear una propiedad temporal para devolver la clave (no se guarda en BD)
+            var usuarioCreado = await _usuarioRepositorio.Crear(modelo);
+
+            // Usamos una propiedad no mapeada para devolver la clave (opcional)
+            // Esto requeriría modificar la entidad Usuario para incluir [NotMapped]
+            // Alternativa: crear un DTO específico para creación
+            usuarioCreado.Contrasena = claveGenerada; // Temporal para mostrar al usuario
+
+            return usuarioCreado;
         }
 
         public async Task<bool> CambiarContrasenaAsync(int idUsuario, string contrasenaActual, string nuevaContrasena)

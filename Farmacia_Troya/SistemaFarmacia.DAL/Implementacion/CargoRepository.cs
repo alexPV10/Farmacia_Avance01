@@ -32,3 +32,15 @@ namespace SistemaFarmacia.DAL.Implementacion
         }
     }
 }
+
+
+
+/*
+********************************************************************************************
+- QUE HACE: Se encarga exclusivamente de obtener la lista de puestos de trabajo 
+  (Cargos) disponibles en la farmacia.
+- CONEXIONES: 
+  1. Consulta la tabla 'Cargos' en la base de datos.
+  2. Provee la informacion al 'UsuarioController' para llenar los formularios de registro.
+********************************************************************************************
+*/

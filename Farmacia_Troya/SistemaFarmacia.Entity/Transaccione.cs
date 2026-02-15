@@ -29,3 +29,18 @@ public partial class Transaccione
 
     public virtual Venta? IdVentaNavigation { get; set; }
 }
+
+
+
+/*
+********************************************************************************************
+Es el historial de movimientos de inventario (Kardex). Cada vez que hay una compra, 
+venta o devolucion, se registra aqui. La propiedad "Cantidad" es vital, ya que permite 
+calcular el stock actual sumando y restando estos registros.
+
+CONEXIONES CLAVE:
+1. Producto: Identifica a que medicina pertenece el movimiento.
+2. Compra / Venta / Devolucion: Identifica el origen del movimiento para trazabilidad.
+3. DashBoardController: Usado para calcular el "Top 5" de productos mas vendidos.
+********************************************************************************************
+*/
