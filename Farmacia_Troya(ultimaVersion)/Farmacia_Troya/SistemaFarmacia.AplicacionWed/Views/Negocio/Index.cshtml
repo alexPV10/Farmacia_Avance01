@@ -1,0 +1,394 @@
+﻿@{
+    ViewData["Title"] = "Negocio";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+@{
+    ViewData["Title"] = "Negocio";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --brand-gradient: linear-gradient(135deg, rgba(27, 40, 97, 0.95), rgba(45, 170, 225, 0.95));
+            --brand-dark: #1b2861;
+            --brand-light: #2daae1;
+            --white: #ffffff;
+            --bg-light: #f1f5f9;
+            --text-main: #334155;
+            --text-muted: #4E5A6B;
+            --border: #e2e8f0;
+            --text-dark: #0f172a;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-light);
+            -webkit-font-smoothing: antialiased;
+            margin: 0;
+            padding: 0;
+        }
+
+        .main-container {
+            background: var(--white);
+            border-radius: 22px;
+            box-shadow: 0 18px 35px -10px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            border: 1px solid rgba(226, 232, 240, 0.6);
+            border-top: 5px solid var(--brand-dark);
+            margin: 25px 0;
+            max-width: 100%;
+        }
+
+        .section-header {
+            padding: 22px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+            background: linear-gradient(to right, rgba(241, 245, 249, 0.3), transparent);
+        }
+
+            .section-header h2 {
+                margin: 0;
+                font-size: 1.45rem;
+                color: var(--brand-dark);
+                font-weight: 700;
+                letter-spacing: -0.2px;
+                display: flex;
+                align-items: center;
+            }
+
+                .section-header h2 i {
+                    margin-right: 12px;
+                    color: var(--brand-light);
+                    font-size: 1.6rem;
+                }
+
+        .btn-new {
+            background: var(--brand-gradient);
+            color: white !important;
+            padding: 12px 26px;
+            border-radius: 13px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(45, 170, 225, 0.22);
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            letter-spacing: 0.2px;
+        }
+
+            .btn-new:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 22px -6px rgba(27, 40, 97, 0.35);
+            }
+
+            .btn-new i {
+                font-size: 1.05rem;
+            }
+
+        .form-wrapper {
+            padding: 25px 30px 30px;
+        }
+
+        .input-box {
+            margin-bottom: 0;
+        }
+
+            .input-box label {
+                color: var(--brand-dark) !important;
+                font-size: 0.78rem;
+                font-weight: 700 !important;
+                text-transform: uppercase;
+                margin-bottom: 6px;
+                display: block;
+                letter-spacing: 0.4px;
+            }
+
+        .form-control-modern {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #edf2f7;
+            border-radius: 14px;
+            font-size: 0.94rem;
+            background-color: #f9fafc;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            height: 46px;
+        }
+
+            .form-control-modern:focus {
+                outline: none;
+                border-color: var(--brand-light);
+                background-color: var(--white);
+                box-shadow: 0 10px 18px -8px rgba(45, 170, 225, 0.15);
+            }
+
+            .form-control-modern:hover {
+                border-color: #d0d9e8;
+                background-color: #ffffff;
+            }
+
+            .form-control-modern::placeholder {
+                color: #afc0d0;
+                font-size: 0.88rem;
+                font-weight: 400;
+                opacity: 0.7;
+            }
+
+        .mb-4 {
+            margin-bottom: 1.5rem !important;
+        }
+
+        .info-nota {
+            background: #e8f0fe;
+            border-left: 4px solid var(--brand-light);
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .info-nota i {
+                color: var(--brand-light);
+                font-size: 1.1rem;
+            }
+
+        @@media (max-width: 768px) {
+            .section-header {
+                flex-direction: column;
+                gap: 18px;
+                align-items: flex-start;
+                padding: 20px;
+            }
+
+            .btn-new {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .form-wrapper {
+                padding: 20px;
+            }
+
+            .section-header h2 {
+                font-size: 1.3rem;
+            }
+
+            .mb-4 {
+                margin-bottom: 1.2rem !important;
+            }
+        }
+
+        .me-2 {
+            margin-right: 0.5rem;
+        }
+
+        .form-control-modern:focus-visible {
+            outline: 2px solid var(--brand-light);
+            outline-offset: 2px;
+        }
+
+        @@media (min-width: 992px) and (max-height: 900px) {
+            .form-wrapper {
+                padding: 22px 30px 28px;
+            }
+
+            .form-control-modern {
+                padding: 11px 16px;
+                height: 44px;
+            }
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <div class="main-container">
+        <div class="section-header">
+            <h2><i class="fas fa-store me-2"></i> Datos del Negocio</h2>
+            <button class="btn-new" id="btnGuardarCambios">
+                <i class="fas fa-save"></i> Guardar Cambios
+            </button>
+        </div>
+
+        <div class="form-wrapper">
+            <div class="info-nota">
+                <i class="fas fa-shield-alt"></i>
+                <span>Los datos aquí configurados aparecerán en los tickets de venta. Solo administradores pueden modificarlos.</span>
+            </div>
+
+            <form id="formNegocio">
+                <div class="row">
+                    <!-- Fila 1: Nombre Comercial y Razón Social -->
+                    <div class="col-md-6 mb-4">
+                        <div class="input-box">
+                            <label for="txtNombre">Nombre Comercial <span style="color: #ef4444;">*</span></label>
+                            <input type="text" class="form-control-modern" id="txtNombre"
+                                   name="NombreComercial" placeholder="Ej. Farmacia Central">
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="input-box">
+                            <label for="txtRazon">Razón Social</label>
+                            <input type="text" class="form-control-modern" id="txtRazon"
+                                   name="RazonSocial" placeholder="Ej. Inversiones Farmacéuticas S.A. de C.V.">
+                        </div>
+                    </div>
+
+                    <!-- Fila 2: NIT y NRC -->
+                    <div class="col-md-6 mb-4">
+                        <div class="input-box">
+                            <label for="txtNit">Número de NIT <span style="color: #ef4444;">*</span></label>
+                            <input type="text" class="form-control-modern" id="txtNit"
+                                   name="Nit" placeholder="Ej. 1234-567890-123-4">
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="input-box">
+                            <label for="txtNrc">Número de Registro (NRC)</label>
+                            <input type="text" class="form-control-modern" id="txtNrc"
+                                   name="Nrc" placeholder="Ej. 123456-7">
+                        </div>
+                    </div>
+
+                    <!-- Fila 3: Correo y Teléfono -->
+                    <div class="col-md-6 mb-4">
+                        <div class="input-box">
+                            <label for="txtCorreo">Correo Electrónico</label>
+                            <input type="email" class="form-control-modern" id="txtCorreo"
+                                   name="Correo" placeholder="Ej. contacto@farmacia.com">
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="input-box">
+                            <label for="txTelefono">Teléfono</label>
+                            <input type="text" class="form-control-modern" id="txTelefono"
+                                   name="Telefono" placeholder="Ej. 1234-5678">
+                        </div>
+                    </div>
+
+                    <!-- Fila 4: Dirección (ancho completo) -->
+                    <div class="col-12 mb-4">
+                        <div class="input-box">
+                            <label for="txtDireccion">Dirección</label>
+                            <input type="text" class="form-control-modern" id="txtDireccion"
+                                   name="Direccion" placeholder="Ej. Av. Central #123, San Salvador">
+                        </div>
+                    </div>
+
+                    <!-- Fila 5: Giro e Impuesto -->
+                    <div class="col-md-6 mb-4">
+                        <div class="input-box">
+                            <label for="txtGiro">Giro del Negocio</label>
+                            <input type="text" class="form-control-modern" id="txtGiro"
+                                   name="Giro" placeholder="Ej. Venta de productos farmacéuticos">
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="input-box">
+                            <label for="txtImpuesto">Impuesto (IVA) %</label>
+                            <input type="text" class="form-control-modern" id="txtImpuesto"
+                                   name="Impuesto" placeholder="Ej. 13" value="13">
+                            <small class="form-text text-muted" style="font-size: 0.7rem; margin-top: 4px;">Porcentaje sin el símbolo %</small>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-loading-overlay/2.1.7/loadingoverlay.min.js"></script>
+    <script src="~/js/vistas/Negocio.js"></script>
+}
+
+
+<!-- Begin Page Content 
+<div class="container-fluid">
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 bg-second-primary">
+            <h6 class="m-0 font-weight-bold text-white">Datos del Negocio</h6>
+        </div>
+        <div class="card-body">
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <form>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="form-row">
+                                    <div class="form-group col-sm-6">
+                                        <label for="txtNumeroDocumento">Numero Documento</label>
+                                        <input type="text" class="form-control form-control-sm input-validar" id="txtNumeroDocumento" name="Numero Documento">
+                                    </div>
+                                    <div class="form-group col-sm-6">
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-sm-6">
+                                            <label for="txtCorreo">Correo</label>
+                                            <input type="email" class="form-control form-control-sm input-validar" id="txtCorreo" name="Correo">
+                                        </div>
+                                        <div class="form-group col-sm-6">
+                                            <label for="txtDireccion">Direccion</label>
+                                            <input type="text" class="form-control form-control-sm input-validar" id="txtDireccion" name="Direccion">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-sm-6">
+                                            <label for="txTelefono">Telefono</label>
+                                            <input type="text" class="form-control form-control-sm input-validar" id="txTelefono" name="Telefono">
+                                        </div>
+                                        <div class="form-group col-sm-6">
+                                            <label for="txtImpuesto">% Impuesto</label>
+                                            <input type="text" class="form-control form-control-sm input-validar" id="txtImpuesto" name="Impuesto">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                    </div>
+                                    <div class="form-group col-sm-6">
+                                        <label for="txtLogo">Logo</label>
+                                        <input class="form-control-file" type="file" id="txtLogo" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <img id="imgLogo" style="max-width:200px;" src="~/img/logo farmacia.png" />
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="row">
+                                    <div class="col-sm-12">
+                                        <button class="btn btn-success btn-sm" type="button" id="btnGuardarCambios">Guardar Cambios</button>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+ /.container-fluid -->

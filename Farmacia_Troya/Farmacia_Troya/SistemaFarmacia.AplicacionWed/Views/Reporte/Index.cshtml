@@ -1,0 +1,916 @@
+﻿@{
+    ViewData["Title"] = "Reporte de Ventas";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/responsive.dataTables.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/buttons.dataTables.min.css">
+    <link rel="stylesheet" href="~/vendor/jquery-ui/jquery-ui.css">
+    <link rel="stylesheet" href="~/vendor/toastr/toastr.min.css" />
+
+    <style>
+        /* ===== VARIABLES CSS ===== */
+        :root {
+            --brand-gradient: linear-gradient(135deg, rgba(27, 40, 97, 0.95), rgba(45, 170, 225, 0.95));
+            --brand-dark: #1b2861;
+            --brand-light: #2daae1;
+            --white: #ffffff;
+            --bg-light: #f1f5f9;
+            --text-main: #334155;
+            --text-muted: #4E5A6B;
+            --border: #e2e8f0;
+            --text-dark: #0f172a;
+            --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.05);
+            --radius-md: 12px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-light);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== CONTENEDOR PRINCIPAL ===== */
+        .main-container {
+            background: var(--white);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-top: 5px solid var(--brand-dark);
+            margin: 24px 32px;
+        }
+
+        /* ===== CABECERA ===== */
+        .section-header {
+            padding: 24px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+            .section-header h2 {
+                margin: 0;
+                font-size: 1.4rem;
+                color: var(--brand-dark);
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+                .section-header h2 i {
+                    color: var(--brand-light);
+                }
+
+        /* ===== BADGE DE RANGO ===== */
+        .range-badge {
+            background: var(--bg-light);
+            color: var(--brand-dark);
+            padding: 8px 20px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--border);
+        }
+
+            .range-badge i {
+                color: var(--brand-light);
+            }
+
+        /* ===== SECCIÓN DE RESUMEN ===== */
+        .summary-section {
+            padding: 24px 30px 0 30px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .summary-card {
+            flex: 1;
+            min-width: 150px;
+            background: var(--bg-light);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+            .summary-card .label {
+                font-size: 0.7rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                letter-spacing: 0.03em;
+                font-weight: 600;
+                margin-bottom: 8px;
+            }
+
+            .summary-card .value {
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: var(--brand-dark);
+            }
+
+        /* ===== FILTROS ===== */
+        .filters-section {
+            padding: 20px 30px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .filters-row {
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+            .filter-group label {
+                display: block;
+                font-size: 0.75rem;
+                font-weight: 600;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                letter-spacing: 0.03em;
+                text-transform: uppercase;
+            }
+
+        .filter-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            background: var(--white);
+            transition: all 0.2s ease;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+            .filter-control:focus {
+                border-color: var(--brand-light);
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(45, 170, 225, 0.1);
+            }
+
+        .btn-generate {
+            background: var(--brand-gradient);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 12px 28px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(45, 170, 225, 0.3);
+            white-space: nowrap;
+        }
+
+            .btn-generate:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 15px rgba(45, 170, 225, 0.4);
+            }
+
+        /* ===== TOAST MODERNO - UN SOLO TOAST ===== */
+        #toast-container {
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+        }
+
+            #toast-container > div {
+                border-radius: 12px !important;
+                padding: 14px 22px 14px 48px !important;
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+                border: none !important;
+                opacity: 1 !important;
+                color: #1e293b !important;
+                font-size: 0.95rem !important;
+                font-weight: 500 !important;
+                width: auto !important;
+                min-width: 280px !important;
+                max-width: 400px !important;
+                background: white !important;
+                border-left: 4px solid !important;
+                transition: all 0.2s ease !important;
+                line-height: 1.5 !important;
+            }
+
+            #toast-container > .toast-success {
+                border-left-color: #10b981 !important;
+            }
+
+            #toast-container > .toast-info {
+                border-left-color: #2daae1 !important;
+            }
+
+            #toast-container > .toast-warning {
+                border-left-color: #f59e0b !important;
+            }
+
+            #toast-container > .toast-error {
+                border-left-color: #ef4444 !important;
+            }
+
+            #toast-container .toast-title {
+                font-weight: 700 !important;
+                margin-bottom: 4px !important;
+                display: block !important;
+            }
+
+            #toast-container .toast-message {
+                display: block !important;
+                color: #64748b !important;
+            }
+
+            #toast-container > div:before {
+                font-family: 'Font Awesome 6 Free' !important;
+                font-weight: 900 !important;
+                position: absolute !important;
+                left: 18px !important;
+                top: 50% !important;
+                transform: translateY(-50%) !important;
+                font-size: 1.1rem !important;
+                width: 20px !important;
+                height: 20px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+            }
+
+            #toast-container > .toast-success:before {
+                content: "\f00c" !important;
+                color: #10b981 !important;
+            }
+
+            #toast-container > .toast-info:before {
+                content: "\f05a" !important;
+                color: #2daae1 !important;
+            }
+
+            #toast-container > .toast-warning:before {
+                content: "\f071" !important;
+                color: #f59e0b !important;
+            }
+
+            #toast-container > .toast-error:before {
+                content: "\f057" !important;
+                color: #ef4444 !important;
+            }
+
+            #toast-container .toast-close-button {
+                display: none !important;
+            }
+
+            #toast-container .toast-progress {
+                display: none !important;
+            }
+
+            #toast-container > div {
+                background-image: none !important;
+            }
+
+        .toast-top-right {
+            top: 24px !important;
+            right: 24px !important;
+        }
+
+        @@keyframes toastSlide {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        #toast-container > div {
+            animation: toastSlide 0.2s ease forwards !important;
+        }
+
+        /* ===== CALENDARIOS MODERNOS ===== */
+        .ui-datepicker {
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+            background: white !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 15px 30px rgba(27, 40, 97, 0.15) !important;
+            padding: 16px !important;
+            width: 300px !important;
+        }
+
+        .ui-datepicker-header {
+            background: transparent !important;
+            border: none !important;
+            padding: 0 0 12px 0 !important;
+        }
+
+        .ui-datepicker-title {
+            color: var(--brand-dark) !important;
+            font-weight: 700 !important;
+            font-size: 1rem !important;
+        }
+
+        .ui-datepicker-prev, .ui-datepicker-next {
+            background: var(--bg-light) !important;
+            border: none !important;
+            border-radius: 50% !important;
+            width: 32px !important;
+            height: 32px !important;
+            cursor: pointer !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            top: 8px !important;
+        }
+
+            .ui-datepicker-prev:hover, .ui-datepicker-next:hover {
+                background: var(--brand-light) !important;
+            }
+
+                .ui-datepicker-prev:hover span, .ui-datepicker-next:hover span {
+                    border-color: white !important;
+                }
+
+        .ui-datepicker-calendar th {
+            color: var(--text-muted) !important;
+            font-weight: 600 !important;
+            font-size: 0.75rem !important;
+            padding: 8px 0 !important;
+        }
+
+        .ui-datepicker-calendar td {
+            padding: 2px !important;
+        }
+
+            .ui-datepicker-calendar td a {
+                background: transparent !important;
+                border: none !important;
+                border-radius: 8px !important;
+                width: 34px !important;
+                height: 34px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                color: var(--text-main) !important;
+                font-size: 0.85rem !important;
+                font-weight: 500 !important;
+                transition: all 0.2s ease !important;
+            }
+
+                .ui-datepicker-calendar td a:hover {
+                    background: var(--bg-light) !important;
+                }
+
+                .ui-datepicker-calendar td a.ui-state-active {
+                    background: var(--brand-gradient) !important;
+                    color: white !important;
+                    font-weight: 600 !important;
+                }
+
+                .ui-datepicker-calendar td a.ui-state-highlight {
+                    background: var(--bg-light) !important;
+                    color: var(--brand-dark) !important;
+                    font-weight: 600 !important;
+                }
+
+        /* ===== BARRA DE HERRAMIENTAS SUPERIOR ===== */
+        .table-toolbar {
+            padding: 20px 30px 10px 30px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-excel {
+            background: transparent !important;
+            color: #28a745 !important;
+            border: 1px solid #28a745 !important;
+            border-radius: 8px !important;
+            font-size: 0.85rem !important;
+            font-weight: 600 !important;
+            padding: 0.5rem 1rem !important;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+            .btn-excel:hover {
+                background-color: #28a745 !important;
+                color: white !important;
+                border-color: #28a745 !important;
+            }
+
+        .btn-print {
+            background: transparent !important;
+            color: var(--brand-dark) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 8px !important;
+            font-size: 0.85rem !important;
+            font-weight: 600 !important;
+            padding: 0.5rem 1rem !important;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+            .btn-print:hover {
+                background-color: var(--brand-light) !important;
+                color: white !important;
+                border-color: var(--brand-light) !important;
+            }
+
+        /* ===== BOTÓN MOSTRAR FILAS - IGUAL QUE EN PRESENTACIONES ===== */
+        .btn-filas {
+            background: transparent !important;
+            color: var(--brand-dark) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 8px !important;
+            font-size: 0.85rem !important;
+            font-weight: 600 !important;
+            padding: 0.5rem 1rem !important;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+            .btn-filas:hover {
+                background-color: var(--brand-light) !important;
+                color: white !important;
+                border-color: var(--brand-light) !important;
+            }
+
+        /* ===== CONTENEDOR DE LA TABLA ===== */
+        .table-wrapper {
+            margin: 0 30px;
+            position: relative;
+            min-height: 200px;
+        }
+
+        .table-container {
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            overflow: auto;
+            max-height: 450px;
+            background: white;
+            transition: opacity 0.3s ease;
+        }
+
+            .table-container.loading {
+                opacity: 0.6;
+                pointer-events: none;
+            }
+
+        .table-loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: var(--shadow-md);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            z-index: 20;
+            border: 1px solid var(--border);
+        }
+
+            .table-loader.active {
+                display: flex;
+            }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--bg-light);
+            border-top: 3px solid var(--brand-light);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @@keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ===== TABLA ===== */
+        #tbdata {
+            width: 100% !important;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 1200px;
+        }
+
+            #tbdata thead th {
+                background: var(--bg-light);
+                color: var(--brand-dark);
+                font-weight: 700;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                padding: 16px 12px;
+                border-bottom: 2px solid var(--brand-light);
+                white-space: nowrap;
+                position: sticky;
+                top: 0;
+                z-index: 10;
+            }
+
+            #tbdata tbody td {
+                padding: 14px 12px;
+                border-bottom: 1px solid var(--border);
+                color: var(--text-main);
+                vertical-align: middle;
+                white-space: nowrap;
+            }
+
+            #tbdata tbody tr:hover {
+                background: var(--bg-light);
+            }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .numero-venta {
+            font-weight: 700;
+            color: var(--brand-dark);
+        }
+
+        .total-destacado {
+            font-weight: 700;
+            color: var(--brand-dark);
+        }
+
+        /* ===== PIE DE TABLA ===== */
+        .table-footer {
+            padding: 15px 30px 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .dataTables_length {
+            display: flex !important;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+            .dataTables_length select {
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 8px 12px;
+                background: white;
+                font-size: 0.85rem;
+                color: var(--text-main);
+                cursor: pointer;
+                outline: none;
+            }
+
+                .dataTables_length select:focus {
+                    border-color: var(--brand-light);
+                }
+
+        /* ===== PAGINACIÓN - IGUAL QUE PRESENTACIONES ===== */
+        .dataTables_paginate {
+            display: flex;
+            gap: 5px;
+        }
+
+        .paginate_button {
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 40px;
+            text-align: center;
+        }
+
+            .paginate_button:hover:not(.disabled) {
+                background: var(--bg-light);
+                border-color: var(--brand-light);
+                color: var(--brand-dark);
+            }
+
+            .paginate_button.current {
+                background: var(--brand-gradient);
+                color: white;
+                border: none;
+                box-shadow: 0 2px 8px rgba(45, 170, 225, 0.3);
+            }
+
+            .paginate_button.disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+                background: var(--bg-light);
+            }
+
+            /* Ocultar botones que no necesitamos */
+            .paginate_button.first, .paginate_button.last {
+                display: none;
+            }
+
+        .dataTables_info {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* ===== ESTILOS PARA IMPRESIÓN - MEJORADOS ===== */
+        @@media print {
+            /* Ocultar todo por defecto */
+            body * {
+                visibility: hidden !important;
+            }
+            /* Mostrar solo la tabla y su contenedor */
+            .table-wrapper,
+            .table-wrapper *,
+            #tbdata,
+            #tbdata * {
+                visibility: visible !important;
+            }
+            /* Posicionar la tabla correctamente */
+            .table-wrapper {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 20px !important;
+                background: white !important;
+                z-index: 9999 !important;
+                min-height: auto !important;
+            }
+            /* Ajustes de la tabla para impresión */
+            .table-container {
+                max-height: none !important;
+                overflow: visible !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+
+            #tbdata {
+                min-width: auto !important;
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+
+                #tbdata thead th {
+                    background: #f1f5f9 !important;
+                    color: #1b2861 !important;
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                    border-bottom: 2px solid #2daae1 !important;
+                }
+
+                #tbdata tbody td {
+                    border-bottom: 1px solid #e2e8f0 !important;
+                }
+            /* Agregar título en la impresión */
+            .table-wrapper::before {
+                content: "REPORTE DE VENTAS - FARMACIA TROYA" !important;
+                display: block !important;
+                font-size: 18px !important;
+                font-weight: 700 !important;
+                color: #1b2861 !important;
+                margin-bottom: 15px !important;
+                text-align: center !important;
+                visibility: visible !important;
+            }
+            /* Mostrar rango de fechas en impresión */
+            .table-wrapper::after {
+                content: "Período: " attr(data-rango) !important;
+                display: block !important;
+                font-size: 14px !important;
+                color: #4E5A6B !important;
+                margin-bottom: 20px !important;
+                text-align: center !important;
+                visibility: visible !important;
+            }
+            /* Ocultar elementos que no deben imprimirse */
+            .table-toolbar,
+            .filters-section,
+            .summary-section,
+            .section-header,
+            .table-footer,
+            .btn-print,
+            .btn-excel,
+            .btn-filas,
+            .btn-generate {
+                display: none !important;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .main-container {
+                margin: 16px;
+            }
+
+            .section-header {
+                padding: 20px;
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .summary-section {
+                padding: 20px 20px 0 20px;
+            }
+
+            .filters-section {
+                padding: 20px;
+            }
+
+            .filters-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .btn-generate {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .table-toolbar {
+                padding: 20px 20px 10px 20px;
+                justify-content: center;
+            }
+
+            .table-wrapper {
+                margin: 0 20px;
+            }
+
+            .table-footer {
+                padding: 15px 20px 25px 20px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .dataTables_paginate {
+                justify-content: center;
+            }
+        }
+    </style>
+}
+
+<div class="main-container">
+    <!-- CABECERA -->
+    <div class="section-header">
+        <h2>
+            <i class="fas fa-chart-bar"></i>
+            Reporte de Ventas
+        </h2>
+        <div class="range-badge" id="rangoFechas">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Últimos 30 días</span>
+        </div>
+    </div>
+
+    <!-- RESUMEN -->
+    <div class="summary-section" id="resumenVentas" style="display: none;">
+        <div class="summary-card">
+            <div class="label">Total Ventas</div>
+            <div class="value" id="totalVentas">$0.00</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">Productos Vendidos</div>
+            <div class="value" id="totalProductos">0</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">Transacciones</div>
+            <div class="value" id="totalTransacciones">0</div>
+        </div>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="filters-section">
+        <div class="filters-row">
+            <div class="filter-group">
+                <label>Fecha Inicio</label>
+                <input type="text" class="filter-control" id="txtFechaInicio"
+                       placeholder="DD/MM/AAAA" autocomplete="off">
+            </div>
+            <div class="filter-group">
+                <label>Fecha Fin</label>
+                <input type="text" class="filter-control" id="txtFechaFin"
+                       placeholder="DD/MM/AAAA" autocomplete="off">
+            </div>
+            <button type="button" class="btn-generate" id="btnBuscar">
+                <i class="fas fa-search"></i>
+                Generar Reporte
+            </button>
+        </div>
+    </div>
+
+    <!-- BARRA DE HERRAMIENTAS SUPERIOR -->
+    <div class="table-toolbar">
+        <button class="btn-excel" id="btnExportarExcel">
+            <i class="fas fa-file-excel"></i> Exportar Excel
+        </button>
+        <button class="btn-print" id="btnImprimir">
+            <i class="fas fa-print"></i> Imprimir
+        </button>
+        <button class="btn-filas" id="btnMostrarFilas">
+            <i class="fas fa-list"></i> Mostrar filas
+        </button>
+    </div>
+
+    <!-- TABLA CON LOADER -->
+    <div class="table-wrapper" id="tableWrapper" data-rango="">
+        <div class="table-loader" id="tableLoader">
+            <div class="spinner"></div>
+            <span>Generando reporte...</span>
+        </div>
+        <div class="table-container" id="tableContainer">
+            <table id="tbdata" class="table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>N° Venta</th>
+                        <th>Documento</th>
+                        <th>Cliente</th>
+                        <th class="text-right">Sub Total</th>
+                        <th class="text-right">IVA</th>
+                        <th class="text-right">Total Venta</th>
+                        <th>Producto</th>
+                        <th class="text-center">Cantidad</th>
+                        <th class="text-right">Precio</th>
+                        <th class="text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- PIE DE TABLA -->
+    <div class="table-footer">
+        <div class="dataTables_length" id="tbdata_length"></div>
+        <div class="dataTables_info" id="tbdata_info"></div>
+        <div class="dataTables_paginate" id="tbdata_paginate"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/dataTables.responsive.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/dataTables.buttons.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/jszip.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/buttons.html5.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/buttons.print.min.js"></script>
+    <script src="~/vendor/jquery-ui/jquery-ui.js"></script>
+    <script src="~/vendor/jquery-ui/idioma/datepicker-es.js"></script>
+    <script src="~/vendor/toastr/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="~/js/vistas/Reporte_Index.js"></script>
+}

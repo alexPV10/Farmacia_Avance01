@@ -1,0 +1,565 @@
+﻿@{
+    ViewData["Title"] = "Historial de Ventas";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="~/vendor/jquery-ui/jquery-ui.css" rel="stylesheet">
+    <link href="~/vendor/select2/select2.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ===== VARIABLES CSS (mismas que en ventas) ===== */
+        :root {
+            --brand-gradient: linear-gradient(135deg, rgba(27, 40, 97, 0.95), rgba(45, 170, 225, 0.95));
+            --brand-dark: #1b2861;
+            --brand-light: #2daae1;
+            --white: #ffffff;
+            --bg-light: #f1f5f9;
+            --text-main: #334155;
+            --text-muted: #4E5A6B;
+            --border: #e2e8f0;
+            --text-dark: #0f172a;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.02);
+            --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.08);
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 28px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container-fluid {
+            padding: 24px 32px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* ===== TARJETAS (mismo estilo que ventas) ===== */
+        .card {
+            border: none;
+            border-radius: var(--radius-lg);
+            background: var(--white);
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 24px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--brand-dark);
+        }
+
+            .card:hover {
+                box-shadow: var(--shadow-lg);
+                transform: translateY(-2px);
+            }
+
+        .card-header {
+            background: var(--white);
+            border-bottom: 2px solid var(--bg-light);
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .card-header h6 {
+                margin: 0;
+                font-size: 1rem;
+                font-weight: 700;
+                color: var(--brand-dark);
+                letter-spacing: 0.3px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+                .card-header h6 i {
+                    color: var(--brand-light);
+                    font-size: 1.1rem;
+                    width: 24px;
+                }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* ===== CONTADOR MODERNO (mismo que ventas) ===== */
+        .contador-modern {
+            background: var(--bg-light);
+            color: var(--brand-dark);
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border);
+        }
+
+            .contador-modern i {
+                color: var(--brand-light);
+            }
+
+        /* ===== FORMULARIOS ===== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+            .form-group label {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-weight: 600;
+                font-size: 0.75rem;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                letter-spacing: 0.03em;
+                text-transform: uppercase;
+            }
+
+                .form-group label i {
+                    color: var(--brand-light);
+                    font-size: 0.85rem;
+                    width: 18px;
+                }
+
+        .form-control {
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            background: var(--white);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            height: auto;
+            line-height: 1.5;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+            .form-control:focus {
+                border-color: var(--brand-light);
+                box-shadow: 0 0 0 4px rgba(45, 170, 225, 0.1);
+                outline: none;
+            }
+
+        .form-control-sm {
+            padding: 8px 14px;
+            font-size: 0.85rem;
+        }
+
+        .form-control[readonly] {
+            background: var(--bg-light);
+            color: var(--text-muted);
+            border-color: var(--border);
+        }
+
+        /* ===== BOTONES ===== */
+        .btn {
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            padding: 10px 20px;
+            transition: all 0.2s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.8rem;
+        }
+
+        .btn-primary {
+            background: var(--brand-gradient);
+            color: var(--white);
+            box-shadow: 0 4px 12px rgba(45, 170, 225, 0.3);
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 15px rgba(45, 170, 225, 0.4);
+            }
+
+        .btn-outline-secondary {
+            background: transparent;
+            border: 1.5px solid var(--border);
+            color: var(--text-muted);
+        }
+
+            .btn-outline-secondary:hover {
+                background: var(--bg-light);
+                color: var(--brand-dark);
+            }
+
+        /* ===== TABLAS MODERNAS ===== */
+        .table-responsive {
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-bottom: 0;
+        }
+
+            .table thead th {
+                background: var(--bg-light);
+                color: var(--brand-dark);
+                font-weight: 700;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                padding: 16px;
+                border-bottom: 2px solid var(--brand-light);
+            }
+
+            .table tbody td {
+                padding: 14px 16px;
+                border-bottom: 1px solid var(--border);
+                color: var(--text-main);
+                font-size: 0.9rem;
+                vertical-align: middle;
+            }
+
+            .table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+            .table tbody tr:hover {
+                background: var(--bg-light);
+            }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* ===== TOTAL EN NEGRITA Y AZUL ===== */
+        .total-venta {
+            font-weight: 700;
+            color: var(--brand-dark);
+        }
+
+        /* ===== BADGES ===== */
+        .badge {
+            padding: 6px 12px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-dark {
+            background: var(--brand-dark);
+            color: var(--white);
+        }
+
+        /* ===== MODAL MODERNO ===== */
+        .modal-content {
+            border: none;
+            border-radius: var(--radius-xl) !important;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.03);
+            animation: modalShow 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+            .modal-content::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 6px;
+                background: var(--brand-gradient);
+                z-index: 1;
+            }
+
+        .modal-header {
+            padding: 24px 24px 16px;
+            border: none;
+            background: transparent;
+        }
+
+            .modal-header h6 {
+                margin: 0;
+                font-size: 1.1rem;
+                font-weight: 700;
+                color: var(--brand-dark);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .modal-header .close {
+                color: var(--text-muted);
+                cursor: pointer;
+                width: 32px;
+                height: 32px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                transition: 0.2s;
+                background: var(--bg-light);
+                opacity: 1;
+                margin: 0;
+                padding: 0;
+                font-size: 1rem;
+            }
+
+                .modal-header .close:hover {
+                    background: #fee2e2;
+                    color: var(--danger);
+                    transform: rotate(90deg);
+                }
+
+        .modal-body {
+            padding: 0 24px 24px;
+        }
+
+        .modal-footer {
+            padding: 0 24px 24px;
+            display: flex;
+            gap: 12px;
+            border: none;
+            background: transparent;
+        }
+
+        /* ===== ANIMACIONES ===== */
+        @@keyframes modalShow {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @@media (max-width: 768px) {
+            .container-fluid {
+                padding: 16px;
+            }
+
+            .card-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h6 class="m-0">
+                <i class="fas fa-history"></i>Historial de Ventas
+            </h6>
+            <span class="contador-modern" id="totalRegistros">
+                <i class="fas fa-file-invoice"></i> <span>0 ventas</span>
+            </span>
+        </div>
+        <div class="card-body">
+            <!-- FILTROS -->
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>Buscar por</label>
+                        <select class="form-control form-control-sm" id="cboBuscarPor">
+                            <option value="fecha">Fechas</option>
+                            <option value="numero">Número de Venta</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-3 busqueda-fecha">
+                    <div class="form-group">
+                        <label>Fecha Inicio</label>
+                        <input type="text" class="form-control form-control-sm" id="txtFechaInicio" placeholder="DD/MM/AAAA">
+                    </div>
+                </div>
+
+                <div class="col-md-3 busqueda-fecha">
+                    <div class="form-group">
+                        <label>Fecha Fin</label>
+                        <input type="text" class="form-control form-control-sm" id="txtFechaFin" placeholder="DD/MM/AAAA">
+                    </div>
+                </div>
+
+                <div class="col-md-3 busqueda-venta" style="display:none">
+                    <div class="form-group">
+                        <label>Número Venta</label>
+                        <input type="text" class="form-control form-control-sm" id="txtNumeroVenta" placeholder="Ej: 00005">
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="form-group">
+                        <label>&nbsp;</label>
+                        <button class="btn btn-primary btn-block" type="button" id="btnBuscar">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLA DE RESULTADOS -->
+            <div class="table-responsive">
+                <table class="table" id="tbventa">
+                    <thead>
+                        <tr>
+                            <th>Fecha Registro</th>
+                            <th>N° Venta</th>
+                            <th>Documento Cliente</th>
+                            <th>Nombre Cliente</th>
+                            <th class="text-right">Total</th>
+                            <th class="text-center">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DETALLE VENTA -->
+<div class="modal fade" id="modalData" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6>
+                    <i class="fas fa-receipt"></i>Detalle de Venta
+                </h6>
+                <button type="button" class="close" data-dismiss="modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Fecha Registro</label>
+                            <input type="text" class="form-control" id="txtFechaRegistro" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Número Venta</label>
+                            <input type="text" class="form-control" id="txtNumVenta" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Vendedor</label>
+                            <input type="text" class="form-control" id="txtUsuarioRegistro" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Documento Cliente</label>
+                            <input type="text" class="form-control" id="txtDocumentoCliente" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <label>Nombre Cliente</label>
+                            <input type="text" class="form-control" id="txtNombreCliente" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Sub Total</label>
+                            <input type="text" class="form-control" id="txtSubTotal" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>IVA (13%)</label>
+                            <input type="text" class="form-control" id="txtIGV" readonly>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Total</label>
+                            <input type="text" class="form-control" id="txtTotal" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label>Forma de Pago</label>
+                            <input type="text" class="form-control" id="txtFormaPago" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <label>Productos Vendidos</label>
+                <div class="table-responsive">
+                    <table class="table" id="tbProductos">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th class="text-center">Cantidad</th>
+                                <th class="text-right">Precio Unit.</th>
+                                <th class="text-right">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnImprimir">
+                    <i class="fas fa-print"></i> Imprimir Ticket
+                </button>
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
+                    <i class="fas fa-times"></i> Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/vendor/jquery-ui/jquery-ui.js"></script>
+    <script src="~/vendor/jquery-ui/idioma/datepicker-es.js"></script>
+    <script src="~/vendor/select2/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/js/vistas/Venta_Historial.js"></script>
+}

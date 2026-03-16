@@ -1,0 +1,17 @@
+﻿using SistemaFarmacia.Entity;
+
+namespace SistemaFarmacia.BLL.Interfaces
+{
+    public interface IUsuarioService
+    {
+        Task<Usuario> ValidarCrendenciales(string correo, string contrasena);
+        Task<string> EncriptarClave(string contrasena);
+        Task<Usuario> Crear(Usuario modelo);
+        Task<bool> CambiarContrasenaAsync(int idUsuario, string contrasenaActual, string nuevaContrasena);
+        Task<List<Usuario>> Listar();
+        Task<Usuario> ObtenerporId(int id);
+        Task<bool> Editar(Usuario modelo);
+        Task<bool> Eliminar(int id);
+        Task<bool> ValidarContrasenaPorId(int idUsuario, string contrasenaIngresada);
+    }
+}

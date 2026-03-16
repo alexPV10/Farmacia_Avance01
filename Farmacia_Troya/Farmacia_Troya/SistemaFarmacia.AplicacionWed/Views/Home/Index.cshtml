@@ -1,0 +1,325 @@
+﻿@{
+    ViewData["Title"] = "Inicio - Farmacia Troya";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <style>
+        .welcome-card {
+            background: linear-gradient(135deg, #1a336b 0%, #2a5298 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .alert-card {
+            border-left: 5px solid #e74a3b;
+            transition: transform 0.3s;
+        }
+
+            .alert-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(231, 74, 59, 0.2);
+            }
+
+        .info-card {
+            border-left: 5px solid #36b9cc;
+        }
+
+        .success-card {
+            border-left: 5px solid #1cc88a;
+        }
+
+        .quick-stats {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            height: 100%;
+            transition: transform 0.3s;
+        }
+
+            .quick-stats:hover {
+                transform: translateY(-5px);
+            }
+
+        .icon-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .stock-low {
+            animation: pulse 2s infinite;
+        }
+
+        @@keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+    </style>
+}
+
+<div class="container-fluid">
+
+    <!-- BANNER DE BIENVENIDA -->
+    <div class="welcome-card">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-4 font-weight-bold"></h1> 
+                <p class="lead"></p>
+                <p class="mb-0">
+                    <i class="fas fa-user mr-2"></i>Usuario: @User.Identity?.Name
+                    <span class="mx-3">|</span>
+                    <i class="fas fa-calendar-alt mr-2"></i>@DateTime.Now.ToString("dddd, dd MMMM yyyy", new System.Globalization.CultureInfo("es-ES"))
+                </p>
+            </div>
+            <div class="col-md-4 text-right">
+                <i class="fas fa-heartbeat opacity-75" style="font-size: 3rem;"></i>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <!-- ESTADÍSTICAS RÁPIDAS -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="quick-stats info-card">
+                <div class="icon-circle bg-info text-white">
+                    <i class="fas fa-pills"></i>
+                </div>
+                <h5 class="font-weight-bold text-gray-800" id="totalProductosActivos">--</h5>
+                <p class="text-muted">Productos con Stock</p>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="quick-stats alert-card">
+                <div class="icon-circle bg-danger text-white">
+                    <i class="fas fa-exclamation"></i>
+                </div>
+                <h5 class="font-weight-bold text-gray-800" id="productosStockBajo">--</h5>
+                <p class="text-muted">Stock Bajo (menor a 10 unidades)</p>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="quick-stats success-card">
+                <div class="icon-circle bg-success text-white">
+                    <i class="fas fa-shopping-basket"></i>
+                </div>
+                <h5 class="font-weight-bold text-gray-800" id="ventasHoy">--</h5>
+                <p class="text-muted">Ventas Hoy</p>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="quick-stats" style="border-left: 5px solid #f6c23e;">
+                <div class="icon-circle bg-warning text-white">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <h5 class="font-weight-bold text-gray-800" id="ingresosHoy">--</h5>
+                <p class="text-muted">Ingresos Hoy</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALERTAS DE STOCK BAJO -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow alert-card">
+                <div class="card-header py-3 bg-white">
+                    <h6 class="m-0 font-weight-bold text-danger">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>Productos con Stock Bajo (≤ 10 unidades)
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row" id="alertasStock">
+                        <div class="col-12 text-center">
+                            <div class="spinner-border text-danger" role="status">
+                                <span class="sr-only">Cargando...</span>
+                            </div>
+                            <p class="mt-2 text-muted">Buscando productos con stock bajo...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACCESOS RÁPIDOS -->
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-second-primary">
+                    <h6 class="m-0 font-weight-bold text-white">
+                        <i class="fas fa-bolt mr-2"></i>Accesos Rápidos
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3 text-center">
+                            <a href="/Venta/NuevaVenta" class="btn btn-success btn-lg btn-block py-3">
+                                <i class="fas fa-cash-register fa-2x mb-2"></i><br>
+                                Nueva Venta
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3 text-center">
+                            <a href="/Producto/Index" class="btn btn-primary btn-lg btn-block py-3">
+                                <i class="fas fa-pills fa-2x mb-2"></i><br>
+                                Productos
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3 text-center">
+                            <a href="/Venta/HistorialVenta" class="btn btn-info btn-lg btn-block py-3">
+                                <i class="fas fa-history fa-2x mb-2"></i><br>
+                                Historial Ventas
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3 text-center">
+                            <a href="/DashBoard/Index" class="btn btn-warning btn-lg btn-block py-3">
+                                <i class="fas fa-chart-line fa-2x mb-2"></i><br>
+                                Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            console.log("✅ Página de inicio cargada");
+
+            // Cargar estadísticas
+            cargarEstadisticas();
+            cargarAlertasStock();
+
+            // Actualizar cada 2 minutos
+            setInterval(function () {
+                cargarEstadisticas();
+                cargarAlertasStock();
+            }, 120000);
+        });
+
+        function cargarEstadisticas() {
+            $.ajax({
+                url: "/Home/ObtenerEstadisticas",
+                type: "GET",
+                success: function (data) {
+                    console.log("Estadísticas:", data);
+
+                    // Actualizar tarjetas
+                    $("#totalProductosActivos").text(data.totalProductosActivos);
+                    $("#productosStockBajo").text(data.productosStockBajo);
+                    $("#ventasHoy").text(data.ventasHoy);
+                    $("#ingresosHoy").text("$" + parseFloat(data.ingresosHoy).toFixed(2));
+                },
+                error: function () {
+                    console.warn("Error cargando estadísticas");
+                }
+            });
+        }
+
+        function cargarAlertasStock() {
+            $.ajax({
+                url: "/Home/ObtenerProductosStockBajo",
+                type: "GET",
+                success: function (data) {
+                    console.log("Productos stock bajo:", data);
+
+                    const contenedor = $("#alertasStock");
+                    contenedor.empty();
+
+                    if (data.length === 0) {
+                        contenedor.html(`
+                                    <div class="col-12">
+                                        <div class="alert alert-success">
+                                            <i class="fas fa-check-circle mr-2"></i>
+                                            <strong>¡Excelente!</strong> No hay productos con stock bajo.
+                                        </div>
+                                    </div>
+                                `);
+                        return;
+                    }
+
+                    data.forEach(function (producto) {
+                        const porcentaje = Math.round((producto.stockActual / producto.stockMinimo) * 100);
+                        const esCritico = producto.stockActual <= 3;
+
+                        contenedor.append(`
+                                    <div class="col-md-4 mb-3">
+                                        <div class="card border-left-${esCritico ? 'danger' : 'warning'} shadow h-100 ${esCritico ? 'stock-low' : ''}">
+                                            <div class="card-body py-3">
+                                                <div class="row no-gutters align-items-center">
+                                                    <div class="col mr-2">
+                                                        <div class="text-xs font-weight-bold text-${esCritico ? 'danger' : 'warning'} text-uppercase mb-1">
+                                                            ${producto.nombreProducto}
+                                                        </div>
+                                                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                            ${producto.stockActual} unidades
+                                                        </div>
+                                                        <div class="mt-2">
+                                                            <div class="progress progress-sm">
+                                                                <div class="progress-bar bg-${esCritico ? 'danger' : 'warning'}"
+                                                                     style="width: ${Math.min(porcentaje, 100)}%">
+                                                                </div>
+                                                            </div>
+                                                            <small class="text-muted">${producto.stockActual} de ${producto.stockMinimo} mínimas</small>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <i class="fas ${esCritico ? 'fa-exclamation-triangle' : 'fa-exclamation-circle'} fa-2x text-${esCritico ? 'danger' : 'warning'}"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `);
+                    });
+
+                    // Si hay muchos productos, sugerir ver todos
+                    if (data.length >= 6) {
+                        contenedor.append(`
+                                    <div class="col-12 mt-3">
+                                        <a href="/Producto/Index" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-list mr-1"></i> Ver todos los productos
+                                        </a>
+                                    </div>
+                                `);
+                    }
+                },
+                error: function () {
+                    $("#alertasStock").html(`
+                                <div class="col-12">
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                                        Error cargando alertas de stock.
+                                    </div>
+                                </div>
+                            `);
+                }
+            });
+        }
+    </script>
+}

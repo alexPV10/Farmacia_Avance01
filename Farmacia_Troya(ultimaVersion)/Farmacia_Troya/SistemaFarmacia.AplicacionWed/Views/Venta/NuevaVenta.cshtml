@@ -1,0 +1,980 @@
+﻿@{
+    ViewData["Title"] = "Nueva Venta";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="~/vendor/select2/select2.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* ===== VARIABLES CSS ===== */
+        :root {
+            --brand-gradient: linear-gradient(135deg, rgba(27, 40, 97, 0.95), rgba(45, 170, 225, 0.95));
+            --brand-dark: #1b2861;
+            --brand-light: #2daae1;
+            --white: #ffffff;
+            --bg-light: #f1f5f9;
+            --text-main: #334155;
+            --text-muted: #4E5A6B;
+            --border: #e2e8f0;
+            --text-dark: #0f172a;
+            --success: #10b981;
+            --success-light: #34d399;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.02);
+            --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.08);
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 28px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            padding-top: 0 !important;
+            margin-top: 0 !important;
+        }
+
+        .container-fluid {
+            padding: 24px 32px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* ===== TARJETAS ===== */
+        .card {
+            border: none;
+            border-radius: var(--radius-lg);
+            background: var(--white);
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 24px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--brand-dark);
+        }
+
+            .card:hover {
+                box-shadow: var(--shadow-lg);
+                transform: translateY(-2px);
+            }
+
+        .card-header {
+            background: var(--white);
+            border-bottom: 2px solid var(--bg-light);
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .card-header h6 {
+                margin: 0;
+                font-size: 1rem;
+                font-weight: 700;
+                color: var(--brand-dark);
+                letter-spacing: 0.3px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+                .card-header h6 i {
+                    color: var(--brand-light);
+                    font-size: 1.1rem;
+                    width: 24px;
+                    text-align: center;
+                }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* ===== CONTADOR MODERNO ===== */
+        .contador-modern {
+            background: var(--bg-light);
+            color: var(--brand-dark);
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border);
+        }
+
+            .contador-modern i {
+                color: var(--brand-light);
+            }
+
+        /* ===== FORMULARIOS ===== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+            .form-group label {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-weight: 600;
+                font-size: 0.75rem;
+                color: var(--text-muted);
+                margin-bottom: 8px;
+                letter-spacing: 0.03em;
+                text-transform: uppercase;
+            }
+
+                .form-group label i {
+                    color: var(--brand-light);
+                    font-size: 0.85rem;
+                    width: 18px;
+                }
+
+                .form-group label .required {
+                    color: var(--danger);
+                    font-size: 1rem;
+                    line-height: 1;
+                    margin-left: 2px;
+                }
+
+        .form-control {
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            background: var(--white);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            height: auto;
+            line-height: 1.5;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+            .form-control:focus {
+                border-color: var(--brand-light);
+                box-shadow: 0 0 0 4px rgba(45, 170, 225, 0.1);
+                outline: none;
+            }
+
+            .form-control:read-only {
+                background: var(--bg-light);
+                color: var(--text-muted);
+                border-color: var(--border);
+            }
+
+        .form-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ===== SELECT2 PERSONALIZADO ===== */
+        .select2-container--default .select2-selection--single {
+            border: 1.5px solid var(--border) !important;
+            border-radius: var(--radius-md) !important;
+            height: 48px !important;
+            background: var(--white) !important;
+        }
+
+        .select2-container--default.select2-container--focus .select2-selection--single {
+            border-color: var(--brand-light) !important;
+            box-shadow: 0 0 0 4px rgba(45, 170, 225, 0.1) !important;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 45px !important;
+            color: var(--text-dark) !important;
+            font-size: 0.9rem;
+            padding-left: 16px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 46px !important;
+            right: 12px !important;
+        }
+
+            .select2-container--default .select2-selection--single .select2-selection__arrow b {
+                border-color: var(--brand-dark) transparent transparent transparent !important;
+            }
+
+        .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+            border-color: transparent transparent var(--brand-dark) transparent !important;
+        }
+
+        .select2-dropdown {
+            border: 1px solid var(--border) !important;
+            border-radius: var(--radius-md) !important;
+            box-shadow: var(--shadow-lg) !important;
+            overflow: hidden;
+        }
+
+        .select2-results__option {
+            padding: 10px 16px !important;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .select2-results__option--highlighted {
+            background: var(--brand-gradient) !important;
+        }
+
+        /* ===== BOTÓN NUEVO CLIENTE ===== */
+        .btn-new-client {
+            background: var(--brand-gradient);
+            color: var(--white) !important;
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            border: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(45, 170, 225, 0.3);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            margin-top: 30px;
+        }
+
+            .btn-new-client:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 15px rgba(45, 170, 225, 0.4);
+            }
+
+            .btn-new-client i {
+                font-size: 0.9rem;
+            }
+
+        /* ===== TABLA DE PRODUCTOS ===== */
+        .table-responsive {
+            margin-top: 20px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        #tbProducto {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+            #tbProducto thead th {
+                background: var(--bg-light);
+                color: var(--brand-dark);
+                font-weight: 700;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                padding: 16px;
+                border-bottom: 2px solid var(--brand-light);
+            }
+
+            #tbProducto tbody td {
+                padding: 16px;
+                border-bottom: 1px solid var(--border);
+                color: var(--text-main);
+                font-size: 0.9rem;
+                vertical-align: middle;
+            }
+
+        .txt-cantidad {
+            width: 70px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            background: var(--white);
+            transition: all 0.2s ease;
+        }
+
+            .txt-cantidad:focus {
+                border-color: var(--brand-light);
+                box-shadow: 0 0 0 3px rgba(45, 170, 225, 0.1);
+                outline: none;
+            }
+
+        .btn-eliminar-producto {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #fef2f2;
+            border: none;
+            color: var(--danger);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            cursor: pointer;
+            padding: 0;
+            font-size: 0.9rem;
+        }
+
+            .btn-eliminar-producto:hover {
+                transform: scale(1.1);
+                background: #fee2e2;
+                color: #dc2626;
+            }
+
+        .precio-unitario, .total-producto {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        /* ===== ESTADO VACÍO ===== */
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            background: var(--bg-light);
+            border-radius: var(--radius-lg);
+            border: 2px dashed var(--border);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            color: var(--brand-light);
+            opacity: 0.3;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h4 {
+            font-weight: 600;
+            color: var(--brand-dark);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 0;
+        }
+
+        /* ===== RESUMEN ===== */
+        .resumen-item {
+            background: var(--bg-light);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+            .resumen-item:hover {
+                background: var(--white);
+                border-color: var(--brand-light);
+                box-shadow: var(--shadow-sm);
+            }
+
+            .resumen-item .font-weight-bold {
+                color: var(--text-muted);
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 0.03em;
+            }
+
+            .resumen-item .h5 {
+                font-weight: 700;
+                font-size: 1.1rem;
+                color: var(--brand-dark);
+            }
+
+        .total-final {
+            background: var(--brand-gradient);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-top: 16px;
+            border: none;
+        }
+
+            .total-final .font-weight-bold {
+                color: var(--white);
+                font-size: 1rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+
+            .total-final .h4 {
+                color: var(--white);
+                font-weight: 700;
+                font-size: 1.5rem;
+                margin: 0;
+            }
+
+        /* ===== BOTÓN PRINCIPAL ===== */
+        #btnTerminarVenta {
+            background: var(--brand-gradient);
+            border: none;
+            border-radius: var(--radius-lg);
+            padding: 16px 24px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--white);
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(45, 170, 225, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+            #btnTerminarVenta:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(45, 170, 225, 0.4);
+            }
+
+            #btnTerminarVenta i {
+                font-size: 1.1rem;
+            }
+
+        /* ===== BOTÓN LIMPIAR ===== */
+        .btn-limpiar {
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 20px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--white);
+            transition: all 0.2s ease;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            margin-top: 12px;
+        }
+
+            .btn-limpiar:hover {
+                background: var(--bg-light);
+                border-color: var(--brand-light);
+                color: var(--brand-dark);
+            }
+
+            .btn-limpiar i {
+                color: var(--brand-light);
+                transition: 0.2s;
+            }
+
+            .btn-limpiar:hover i {
+                transform: rotate(15deg);
+            }
+
+        /* ===== INFO VENTA ===== */
+        .info-venta {
+            background: var(--bg-light);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .info-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--brand-light);
+            font-size: 1.2rem;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .info-content {
+            flex: 1;
+        }
+
+        .info-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-weight: 700;
+            color: var(--brand-dark);
+            font-size: 1rem;
+            line-height: 1.3;
+        }
+
+            .info-value.hora {
+                color: var(--brand-light);
+            }
+
+        /* ===== MODAL NUEVO CLIENTE ===== */
+        .modal-content {
+            border: none;
+            border-radius: var(--radius-xl) !important;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(0,0,0,0.03);
+            animation: modalShow 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+            .modal-content::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 6px;
+                background: var(--brand-gradient);
+                z-index: 1;
+            }
+
+        .modal-header {
+            padding: 28px 32px 16px;
+            border: none;
+            background: transparent;
+        }
+
+            .modal-header .modal-title {
+                margin: 0;
+                font-size: 1.2rem;
+                font-weight: 700;
+                color: var(--text-dark);
+                letter-spacing: -0.02em;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+                .modal-header .modal-title i {
+                    color: var(--brand-light);
+                }
+
+            .modal-header .close {
+                color: var(--text-muted);
+                cursor: pointer;
+                width: 36px;
+                height: 36px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                transition: 0.2s;
+                background: var(--bg-light);
+                opacity: 1;
+                margin: 0;
+                padding: 0;
+                font-size: 1.2rem;
+            }
+
+                .modal-header .close:hover {
+                    background: #fee2e2;
+                    color: var(--danger);
+                    transform: rotate(90deg);
+                }
+
+        .modal-body {
+            padding: 0 32px 24px;
+        }
+
+        .modal-footer {
+            padding: 0 32px 32px;
+            display: flex;
+            gap: 12px;
+            border: none;
+            background: transparent;
+        }
+
+            .modal-footer .btn {
+                flex: 1;
+                padding: 14px;
+                border-radius: var(--radius-md);
+                font-size: 0.9rem;
+                font-weight: 700;
+                cursor: pointer;
+                border: none;
+                transition: all 0.2s ease;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .modal-footer .btn-secondary {
+                background: transparent;
+                color: var(--text-muted);
+                border: 1px solid var(--border);
+            }
+
+                .modal-footer .btn-secondary:hover {
+                    background: var(--bg-light);
+                    color: var(--brand-dark);
+                }
+
+            .modal-footer .btn-primary {
+                background: var(--brand-gradient);
+                color: var(--white);
+                box-shadow: 0 8px 20px -6px rgba(27, 40, 97, 0.3);
+            }
+
+                .modal-footer .btn-primary:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 12px 25px -8px rgba(27, 40, 97, 0.4);
+                }
+
+        /* ===== ANIMACIONES ===== */
+        @@keyframes modalShow {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @@media (max-width: 768px) {
+            .container-fluid {
+                padding: 16px;
+            }
+
+            .info-venta {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+
+            .info-item {
+                width: 100%;
+            }
+
+            .card-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- COLUMNA IZQUIERDA -->
+        <div class="col-lg-8">
+            <!-- TARJETA CLIENTE -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="m-0">
+                        <i class="fas fa-user-tag"></i>Datos del Cliente
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <label>
+                                    <i class="fas fa-search"></i>Buscar Cliente
+                                </label>
+                                <select class="form-control" id="cboBuscarCliente" style="width: 100%;">
+                                    <option value="">Buscar cliente por nombre o DUI...</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn-new-client" id="btnNuevoCliente">
+                                <i class="fas fa-user-plus"></i> Nuevo Cliente
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            <label>
+                                <i class="fas fa-id-card"></i>Documento
+                            </label>
+                            <input type="text" class="form-control" id="txtDocumentoCliente"
+                                   placeholder="00000000-0" readonly>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>
+                                <i class="fas fa-user-circle"></i>Nombre Completo
+                            </label>
+                            <input type="text" class="form-control" id="txtNombreCliente"
+                                   placeholder="Nombre del cliente" value="CONSUMIDOR FINAL" readonly>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="txtIdCliente" value="0">
+                </div>
+            </div>
+
+            <!-- TARJETA PRODUCTOS -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="m-0">
+                        <i class="fas fa-shopping-basket"></i>Productos a Vender
+                    </h6>
+                    <span class="contador-modern" id="contadorProductos">
+                        <i class="fas fa-cube"></i><span>0 productos</span>
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-search"></i>Buscar Producto
+                        </label>
+                        <select class="form-control" id="cboBuscarProducto" style="width: 100%;"></select>
+                        <small class="form-text text-muted">
+                            <i class="fas fa-keyboard"></i> Escriba para buscar productos por nombre
+                        </small>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table" id="tbProducto" style="display: none;">
+                            <thead>
+                                <tr>
+                                    <th class="text-center" width="60px">Acción</th>
+                                    <th>Producto</th>
+                                    <th width="100px" class="text-center">Cantidad</th>
+                                    <th width="120px" class="text-right">P. Unitario</th>
+                                    <th width="120px" class="text-right">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div id="sinProductos" class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-cart-plus"></i>
+                        </div>
+                        <h4>Carrito Vacío</h4>
+                        <p>Use el buscador para agregar productos a la venta</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA -->
+        <div class="col-lg-4">
+            <!-- RESUMEN -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="m-0">
+                        <i class="fas fa-file-invoice-dollar"></i>Resumen de Venta
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-wallet"></i>Forma de Pago <span class="required">*</span>
+                        </label>
+                        <select class="form-control" id="cboFormaPago" required>
+                            <option value="">Seleccionar forma de pago</option>
+                        </select>
+                    </div>
+
+                    <div class="pt-3">
+                        <div class="resumen-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div><span class="font-weight-bold">Sub Total</span></div>
+                                <span class="h5 mb-0" id="lblSubTotal">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="resumen-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div><span class="font-weight-bold">IVA (13%)</span></div>
+                                <span class="h5 mb-0" id="lblIGV">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="total-final">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="font-weight-bold">TOTAL</span>
+                                <span class="h4 mb-0" id="lblTotal">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTONES DE ACCIÓN -->
+            <div class="card">
+                <div class="card-body">
+                    <button class="btn" id="btnTerminarVenta">
+                        <i class="fas fa-check-circle"></i> CONFIRMAR VENTA
+                    </button>
+
+                    <button class="btn-limpiar" id="btnLimpiar">
+                        <i class="fas fa-broom"></i> Limpiar todo
+                    </button>
+                </div>
+            </div>
+
+            <!-- INFO VENTA -->
+            <div class="card mt-3">
+                <div class="card-body p-4">
+                    <h6 class="font-weight-bold mb-3" style="color: var(--brand-dark); font-size: 0.9rem;">
+                        <i class="fas fa-info-circle mr-2" style="color: var(--brand-light);"></i>
+                        Información de Venta
+                    </h6>
+
+                    <div class="info-venta">
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-calendar"></i>
+                            </div>
+                            <div class="info-content">
+                                <div class="info-label">FECHA</div>
+                                <div class="info-value" id="fechaActual">24/02/2026</div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="info-content">
+                                <div class="info-label">HORA</div>
+                                <div class="info-value hora" id="horaActual">2:26 p.m.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL NUEVO CLIENTE -->
+<div class="modal fade" id="modalNuevoCliente" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-plus"></i>Registrar Nuevo Cliente
+                </h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="formNuevoCliente">
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-user"></i>Nombre Completo <span class="required">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="txtClienteNombre"
+                               placeholder="Ingrese el nombre completo" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-id-card"></i>DUI
+                        </label>
+                        <input type="text" class="form-control" id="txtClienteDui"
+                               placeholder="00000000-0" autocomplete="off">
+                        <small class="form-text text-muted">
+                            <i class="fas fa-info-circle"></i> Formato: 00000000-0
+                        </small>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-phone"></i>Teléfono
+                        </label>
+                        <input type="text" class="form-control" id="txtClienteTelefono"
+                               placeholder="0000-0000" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-envelope"></i>Correo Electrónico
+                        </label>
+                        <input type="email" class="form-control" id="txtClienteCorreo"
+                               placeholder="cliente@ejemplo.com" autocomplete="off">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+                <button type="button" class="btn btn-primary" id="btnGuardarCliente">
+                    <i class="fas fa-save"></i> Guardar Cliente
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/vendor/select2/select2.min.js"></script>
+    <script src="~/vendor/select2/es.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-loading-overlay/2.1.7/loadingoverlay.min.js"></script>
+    <script src="~/js/vistas/Venta_Nueva.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Formato DUI para el modal
+            const duiInput = document.getElementById('txtClienteDui');
+            if (duiInput) {
+                duiInput.addEventListener('input', function (e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length > 8) {
+                        value = value.substring(0, 8) + '-' + value.substring(8, 9);
+                    }
+                    e.target.value = value;
+                });
+            }
+
+            // Fecha y hora actual
+            function actualizarFechaHora() {
+                const ahora = new Date();
+                const dia = ahora.getDate().toString().padStart(2, '0');
+                const mes = (ahora.getMonth() + 1).toString().padStart(2, '0');
+                const año = ahora.getFullYear();
+                document.getElementById('fechaActual').textContent = `${dia}/${mes}/${año}`;
+
+                let horas = ahora.getHours();
+                let minutos = ahora.getMinutes();
+                let ampm = horas >= 12 ? 'p.m.' : 'a.m.';
+                horas = horas % 12;
+                horas = horas ? horas : 12;
+                let minutosStr = minutos < 10 ? '0' + minutos : minutos;
+                document.getElementById('horaActual').textContent = `${horas}:${minutosStr} ${ampm}`;
+            }
+
+            actualizarFechaHora();
+            setInterval(actualizarFechaHora, 60000);
+        });
+    </script>
+}

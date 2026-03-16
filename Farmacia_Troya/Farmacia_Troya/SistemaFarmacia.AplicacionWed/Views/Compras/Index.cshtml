@@ -1,0 +1,523 @@
+﻿@{
+    ViewData["Title"] = "Compras";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/vendor/datatables/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/responsive.dataTables.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/buttons.dataTables.min.css">
+
+    <style>
+        :root {
+            --brand-gradient: linear-gradient(135deg, rgba(27, 40, 97, 0.95), rgba(45, 170, 225, 0.95));
+            --brand-dark: #1b2861;
+            --brand-light: #2daae1;
+            --white: #ffffff;
+            --bg-light: #f1f5f9;
+            --text-main: #334155;
+            --text-muted: #4E5A6B;
+            --border: #e2e8f0;
+            --text-dark: #0f172a;
+            --dt-blue: #4e73df;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-light);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .main-container {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-top: 5px solid var(--brand-dark);
+            margin-top: 20px;
+        }
+
+        .section-header {
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .section-header h2 {
+                margin: 0;
+                font-size: 1.4rem;
+                color: var(--brand-dark);
+                font-weight: 700;
+            }
+
+        .btn-new {
+            background: var(--brand-gradient);
+            color: white !important;
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(45, 170, 225, 0.3);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .btn-new:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 15px rgba(45, 170, 225, 0.4);
+            }
+
+        .table-wrapper {
+            padding: 0 30px 30px;
+        }
+
+        /* Estilo de Tabla */
+        #tbdata {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100% !important;
+            border: none;
+        }
+
+            #tbdata thead th {
+                background: #f8fafc;
+                color: var(--brand-dark);
+                text-transform: uppercase;
+                font-size: 0.75rem;
+                font-weight: 700;
+                padding: 16px;
+                border-bottom: 2px solid var(--brand-light);
+                text-align: center;
+            }
+
+            #tbdata tbody td {
+                padding: 12px 8px;
+                border-bottom: 1px solid var(--border);
+                color: var(--text-main);
+                text-align: center;
+                font-size: 0.85rem;
+            }
+
+            #tbdata th:first-child, #tbdata td:first-child {
+                display: none;
+            }
+
+        .td-bold {
+            font-weight: 700;
+            color: var(--brand-dark);
+        }
+
+        /* BOTONES DE ACCIÓN */
+        .acciones-container {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-editar, .btn-eliminar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .btn-editar {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .btn-eliminar {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+            .btn-editar:hover, .btn-eliminar:hover {
+                transform: scale(1.1);
+            }
+
+        /* === REPLICA DE DISEÑO DATATABLES === */
+        .dt-buttons .buttons-page-length {
+            background: #f8fafc !important;
+            color: var(--brand-dark) !important;
+            border: 1px solid #d1d5db !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+        }
+
+        .dt-buttons .buttons-excel {
+            background: transparent !important;
+            color: #28a745 !important;
+            border: 1.5px solid #28a745 !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+        }
+
+        .dataTables_filter input {
+            border: 1px solid var(--border) !important;
+            border-radius: 8px !important;
+            padding: 6px 12px !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: var(--dt-blue) !important;
+            color: white !important;
+            border: 1px solid var(--dt-blue) !important;
+            border-radius: 4px !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            border: 1px solid var(--border) !important;
+            margin-left: -1px !important;
+            color: var(--dt-blue) !important;
+        }
+
+        /* ===== MODAL REDISEÑADO COMPLETO ===== */
+        .modal-content {
+            border: none;
+            border-radius: 28px !important;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            position: relative;
+            animation: modalShow 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+            /* Línea decorativa superior con gradiente */
+            .modal-content::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 6px;
+                background: var(--brand-gradient);
+                z-index: 1;
+            }
+
+        .modal-header {
+            padding: 32px 32px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: none;
+            background: transparent;
+        }
+
+            .modal-header .modal-title {
+                margin: 0;
+                font-size: 1.3rem;
+                font-weight: 700;
+                color: var(--text-dark);
+                letter-spacing: -0.02em;
+            }
+
+            .modal-header .close {
+                color: var(--text-muted);
+                cursor: pointer;
+                width: 36px;
+                height: 36px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                transition: 0.2s;
+                background: #f1f5f9;
+                opacity: 1;
+                margin: 0;
+                padding: 0;
+                font-size: 1.2rem;
+                border: none;
+            }
+
+                .modal-header .close:hover {
+                    background: #fee2e2;
+                    color: #ef4444;
+                    transform: rotate(90deg);
+                }
+
+        .modal-body {
+            padding: 0 32px 24px;
+        }
+
+        /* Estilos para los campos del formulario */
+        .input-box {
+            margin-bottom: 20px;
+        }
+
+            .input-box label {
+                color: var(--text-muted);
+                font-size: 0.75rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.03em;
+                margin-bottom: 8px;
+                display: block;
+            }
+
+        .form-control-modern {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            background-color: #f8fafc;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+            .form-control-modern:focus {
+                outline: none;
+                border-color: var(--brand-light);
+                background-color: var(--white);
+                box-shadow: 0 0 0 4px rgba(45, 170, 225, 0.15);
+            }
+
+        select.form-control-modern {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234E5A6B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+
+        .text-danger {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+        .modal-footer {
+            padding: 0 32px 32px;
+            display: flex;
+            gap: 12px;
+            border: none;
+            background: transparent;
+        }
+
+            .modal-footer .btn {
+                flex: 1;
+                padding: 14px 20px;
+                border-radius: 14px;
+                font-size: 0.95rem;
+                font-weight: 600;
+                cursor: pointer;
+                border: none;
+                transition: all 0.2s ease;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .modal-footer .btn-light {
+                background: #f1f5f9;
+                color: var(--text-muted);
+                border: none;
+            }
+
+                .modal-footer .btn-light:hover {
+                    background: #e2e8f0;
+                    color: var(--text-dark);
+                }
+
+            .modal-footer .btn-save {
+                background: var(--brand-gradient);
+                color: white;
+                box-shadow: 0 8px 20px -6px rgba(27, 40, 97, 0.3);
+            }
+
+                .modal-footer .btn-save:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 12px 25px -8px rgba(27, 40, 97, 0.4);
+                }
+
+                .modal-footer .btn-save:active {
+                    transform: translateY(0);
+                }
+
+        /* Animación de entrada del modal */
+        @@keyframes modalShow {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Placeholder más visible */
+        .form-control-modern::placeholder {
+            color: #94a3b8;
+            opacity: 1;
+            font-size: 0.9rem;
+        }
+
+        /* Estilo para el foco de los selects */
+        select.form-control-modern:focus {
+            border-color: var(--brand-light);
+            box-shadow: 0 0 0 4px rgba(45, 170, 225, 0.15);
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <div class="main-container">
+        <div class="section-header">
+            <h2>Gestión de Compras</h2>
+            <button class="btn btn-new" id="btnNuevo">
+                <i class="fas fa-plus-circle"></i> Nueva Compra
+            </button>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="table" id="tbdata">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Producto</th>
+                        <th>Proveedor</th>
+                        <th>Cantidad</th>
+                        <th>Precio Compra</th>
+                        <th>Precio Venta</th>
+                        <th>Lote Proveedor</th>
+                        <th>Lote Interno</th>
+                        <th>Fecha Compra</th>
+                        <th>Vencimiento</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL COMPLETAMENTE REDISEÑADO -->
+    <div class="modal fade" id="modalData" tabindex="-1" role="dialog" data-backdrop="static">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitulo">Nueva Compra</h5>
+                    <button class="close" type="button" data-dismiss="modal">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <form id="formCompra">
+                    <div class="modal-body">
+                        <input type="hidden" id="txtId" value="0">
+
+                        <!-- Fila 1: Producto y Proveedor -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="input-box">
+                                    <label>Producto <span class="text-danger">*</span></label>
+                                    <select class="form-control-modern" id="cmbProducto">
+                                        <option value="">Seleccionar producto...</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-box">
+                                    <label>Proveedor <span class="text-danger">*</span></label>
+                                    <select class="form-control-modern" id="cmbProveedor">
+                                        <option value="">Seleccionar proveedor...</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fila 2: Precio Compra, Fecha Compra, Cantidad -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="input-box">
+                                    <label>Precio Compra (Total) *</label>
+                                    <input type="number" class="form-control-modern" id="txtPrecioCompra" step="0.01" placeholder="0.00">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="input-box">
+                                    <label>Fecha Compra *</label>
+                                    <input type="datetime-local" class="form-control-modern" id="txtFechaHoraCompra">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="input-box">
+                                    <label>Cantidad (Unidades) *</label>
+                                    <input type="number" class="form-control-modern" id="txtCantidad" placeholder="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fila 3: Lotes -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="input-box">
+                                    <label>Lote del Proveedor</label>
+                                    <input type="text" class="form-control-modern" id="txtLoteProveedor" placeholder="Ingrese lote del proveedor">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-box">
+                                    <label>Lote Interno</label>
+                                    <input type="text" class="form-control-modern" id="txtLoteInterno" placeholder="Ingrese lote interno">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fila 4: Fecha Vencimiento y Precio Venta -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="input-box">
+                                    <label>Fecha de Vencimiento</label>
+                                    <input type="date" class="form-control-modern" id="txtFechaVencimiento">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-box">
+                                    <label>Precio de Venta *</label>
+                                    <input type="number" class="form-control-modern" id="txtPrecioVenta" step="0.01" placeholder="0.00">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-dismiss="modal">
+                            <i ></i> Cancelar
+                        </button>
+                        <button type="button" class="btn btn-save" id="btnGuardar">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/dataTables.responsive.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/dataTables.buttons.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/jszip.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/buttons.html5.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/buttons.print.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-loading-overlay/2.1.7/loadingoverlay.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/js/vistas/Compra_Index.js"></script>
+}

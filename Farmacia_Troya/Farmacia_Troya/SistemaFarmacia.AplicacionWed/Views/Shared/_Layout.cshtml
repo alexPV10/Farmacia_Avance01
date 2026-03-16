@@ -1,0 +1,409 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
+    <title>Farmacia Troya - @ViewData["Title"]</title>
+
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="~/css/sb-admin-2.css" rel="stylesheet">
+    <link href="~/vendor/toastr/toastr.min.css" rel="stylesheet">
+    <link href="~/vendor/sweetalert/sweetalert.css" rel="stylesheet">
+
+    <style>
+        /* 1. DEGRADADO SOLICITADO */
+        .bg-sidebar-custom {
+            background: linear-gradient(135deg, rgba(27, 40, 97, 0.9) 0%, rgba(45, 170, 225, 0.9) 100%) !important;
+            transition: width 0.3s ease;
+        }
+
+        /* 2. LOGO DINÁMICO Y CENTRADO */
+        .sidebar-brand {
+            height: auto !important;
+            padding: 2rem 1rem !important;
+        }
+
+        .logo-largo { display: block; }
+        .logo-corto { display: none; }
+        .sidebar.toggled .logo-largo { display: none; }
+        .sidebar.toggled .logo-corto { display: block; margin: 0 auto; }
+
+        .sidebar-brand-icon img {
+            transition: all 0.3s ease;
+            max-width: 100%;
+        }
+
+        .sidebar:not(.toggled) .sidebar-brand-icon .logo-largo { height: 70px; }
+        .sidebar.toggled .sidebar-brand-icon .logo-corto { height: 100px; }
+
+        /* 3. MEJORA DE ESPACIOS EN ITEMS */
+        .nav-item { margin-bottom: 8px; }
+        .nav-link {
+            padding: 1.2rem 1.5rem !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* 4. MODO CONTRAÍDO */
+        .sidebar.toggled .nav-item .nav-link {
+            flex-direction: column !important;
+            padding: 0.75rem 0.2rem !important;
+            text-align: center;
+        }
+
+        .sidebar.toggled .nav-item .nav-link span {
+            display: block !important;
+            font-size: 0.65rem;
+            margin-top: 5px;
+        }
+
+        .sidebar.toggled .nav-item .nav-link i {
+            margin-right: 0 !important;
+            font-size: 1.2rem !important;
+        }
+
+        /* 5. SUBMENÚS FLOTANTES */
+        .collapse { margin: 0 10px; }
+        .collapse-inner {
+            background-color: rgba(255, 255, 255, 0.95) !important;
+            border-radius: 10px !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            padding: 10px 0 !important;
+        }
+
+        /* 6. BOTÓN TOGGLE */
+        #sidebarToggle {
+            width: 3rem;
+            height: 3rem;
+            background-color: rgba(255, 255, 255, 0.15);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 7. TEXTOS LATERALES */
+        .nav-link i, .nav-link span {
+            color: #ffffff !important;
+            text-shadow: 0px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* --- MODERNIZACIÓN DEL DROPDOWN --- */
+        .topbar .nav-item .nav-link .text-gray-600 {
+            color: #2d3748 !important;
+            font-weight: 700 !important;
+            font-size: 0.9rem;
+        }
+
+        .dropdown-menu {
+            border: 1px solid rgba(0,0,0,0.08) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12) !important;
+            padding: 8px !important;
+            background: #ffffff !important;
+            margin-top: 15px !important;
+            min-width: 180px;
+        }
+
+        .dropdown-item {
+            padding: 10px 15px !important;
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: #4a5568 !important;
+            border-radius: 10px !important;
+            transition: all 0.2s ease-in-out;
+            display: flex;
+            align-items: center;
+            border: none !important;
+        }
+
+        .dropdown-item i {
+            width: 24px;
+            color: #a0aec0 !important;
+            font-size: 0.95rem;
+            margin-right: 10px !important;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f1f5f9 !important;
+            color: #1e40af !important;
+            transform: scale(1.02);
+        }
+
+        /* ===== ESTILOS PARA EL NUEVO MODAL MINIMALISTA ===== */
+        #logoutModal .modal-content {
+            border-radius: 24px;
+            border: none;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            font-family: 'Inter', sans-serif;
+        }
+
+        #logoutModal .modal-header {
+            border: none;
+            padding: 20px 25px 10px;
+        }
+
+        #logoutModal .modal-body {
+            padding: 10px 30px 30px;
+            text-align: center;
+        }
+
+        .logout-icon-box {
+            width: 70px;
+            height: 70px;
+            background: #fff1f2;
+            color: #e11d48;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 1.8rem;
+            position: relative;
+        }
+
+        /* Efecto de pulso suave */
+        .logout-icon-box::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid #e11d48;
+            animation: pulse-ring 2s infinite;
+        }
+
+        @@keyframes pulse-ring {
+            0% { transform: scale(0.9); opacity: 1; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+
+        .modal-confirm-title { color: #1e293b; font-weight: 700; font-size: 1.3rem; margin-bottom: 10px; }
+        .modal-confirm-text { color: #64748b; font-size: 0.95rem; line-height: 1.5; }
+
+        .modal-footer-minimal {
+            display: flex;
+            gap: 12px;
+            padding: 0 30px 30px;
+            border: none;
+        }
+
+        .btn-minimal {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            text-align: center;
+            text-decoration: none !important;
+        }
+
+        .btn-cancel-min { background: #f1f5f9; color: #475569; border: none; }
+        .btn-cancel-min:hover { background: #e2e8f0; }
+
+        .btn-exit-min { 
+            background: linear-gradient(135deg, #1b2861 0%, #2daae1 100%); 
+            color: white !important; 
+            box-shadow: 0 4px 12px rgba(27, 40, 97, 0.2);
+        }
+        .btn-exit-min:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        /* RECOGER EL RESTO DE TUS ESTILOS ORIGINALES */
+        .img-profile { object-fit: cover; border: 2px solid #edf2f7; }
+        .toast-farmacia-troya { background: linear-gradient(135deg, #1b2861 0%, #2daae1 100%) !important; border-radius: 10px !important; box-shadow: 0 5px 15px rgba(0,0,0,0.2) !important; font-family: 'Nunito', sans-serif !important; }
+        .toast-success { background: linear-gradient(135deg, #1b2861 0%, #2daae1 100%) !important; }
+        .toast-warning { background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%) !important; }
+        .toast-error { background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%) !important; }
+        .toast-info { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%) !important; }
+        .swal-modal { border-radius: 20px !important; box-shadow: 0 20px 40px rgba(27, 40, 97, 0.2) !important; border: none !important; }
+        .swal-title { color: #1b2861 !important; font-weight: 700 !important; font-size: 1.5rem !important; }
+        .swal-text { color: #4a5568 !important; font-size: 1.1rem !important; text-align: center !important; padding: 1rem !important; }
+        .swal-button--confirm { background: linear-gradient(135deg, #1b2861, #2daae1) !important; border: none !important; border-radius: 10px !important; padding: 12px 30px !important; font-weight: 600 !important; }
+        .loading-overlay { background: linear-gradient(135deg, rgba(27, 40, 97, 0.8), rgba(45, 170, 225, 0.8)) !important; border-radius: inherit; }
+        @@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #1b2861, #2daae1); border-radius: 10px; }
+    </style>
+
+    @await RenderSectionAsync("Estilos", required: false)
+</head>
+
+<body id="page-top">
+    <div id="wrapper">
+        <ul class="navbar-nav bg-sidebar-custom sidebar sidebar-dark accordion" id="accordionSidebar">
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="@Url.Action("Index","Home")">
+                <div class="sidebar-brand-icon">
+                    <img src="~/img/TroyaBaner.png" class="logo-largo" alt="Logo Grande">
+                    <img src="~/img/TroyaBaner01.png" class="logo-corto" alt="Logo Corto">
+                </div>
+            </a>
+
+            <hr class="sidebar-divider my-2">
+
+            <li class="nav-item">
+                <a class="nav-link" href="@Url.Action("Index","DashBoard")">
+                    <div><i class="fas fa-fw fa-tachometer-alt"></i> <span>Panel Inicio</span></div>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseAdministracion">
+                    <div><i class="fas fa-fw fa-cog"></i> <span>Administración</span></div>
+                </a>
+                <div id="collapseAdministracion" class="collapse" data-parent="#accordionSidebar">
+                    <div class="collapse-inner">
+                        <a class="collapse-item" href="@Url.Action("Index","Usuario")">Usuarios</a>
+                        <a class="collapse-item" href="@Url.Action("Index","Negocio")">Negocio</a>
+                    </div>
+                </div>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseInventario">
+                    <div><i class="fas fa-fw fa-clipboard-list"></i> <span>Inventario</span></div>
+                </a>
+                <div id="collapseInventario" class="collapse" data-parent="#accordionSidebar">
+                    <div class="collapse-inner">
+                        <a class="collapse-item" href="@Url.Action("Index","Presentaciones")">Presentaciones</a>
+                        <a class="collapse-item" href="@Url.Action("Index","Proveedores")">Proveedores</a>
+                        <a class="collapse-item" href="@Url.Action("Index","Marcas")">Marcas</a>
+                        <a class="collapse-item" href="@Url.Action("Index","Compras")">Compras</a>
+                        <a class="collapse-item" href="@Url.Action("Index","Producto")">Productos</a>
+                    </div>
+                </div>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseVenta">
+                    <div><i class="fas fa-fw fa-tags"></i> <span>Ventas</span></div>
+                </a>
+                <div id="collapseVenta" class="collapse" data-parent="#accordionSidebar">
+                    <div class="collapse-inner">
+                        <a class="collapse-item" href="@Url.Action("NuevaVenta","Venta")">Nueva Venta</a>
+                        <a class="collapse-item" href="@Url.Action("HistorialVenta","Venta")">Historial Venta</a>
+                    </div>
+                </div>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseReportes">
+                    <div><i class="fas fa-fw fa-chart-area"></i> <span>Reportes</span></div>
+                </a>
+                <div id="collapseReportes" class="collapse" data-parent="#accordionSidebar">
+                    <div class="collapse-inner">
+                        <a class="collapse-item" href="@Url.Action("Index","Reporte")">Reporte Ventas</a>
+                    </div>
+                </div>
+            </li>
+
+            <hr class="sidebar-divider">
+
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+        </ul>
+
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content">
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+                    <ul class="navbar-nav ml-auto">
+                        <div class="topbar-divider d-none d-sm-block"></div>
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" data-toggle="dropdown">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">@(User.FindFirst("NombreCompleto")?.Value ?? "Usuario")</span>
+                                <img class="img-profile rounded-circle" src="@(User.FindFirst("FotoUrl")?.Value ?? "/img/default-user.png")" width="32" height="32">
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="@Url.Action("Perfil","Home")">
+                                    <i class="fas fa-user fa-sm fa-fw"></i>
+                                    <span>Ver Perfil</span>
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw"></i>
+                                    <span>Salir</span>
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="container-fluid">
+                    @RenderBody()
+                </div>
+            </div>
+
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>Farmacia Troya &copy; 2026</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 360px;"> <div class="modal-content">
+                <div class="modal-header">
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="logout-icon-box">
+                        <i class="fas fa-power-off"></i>
+                    </div>
+                    <div class="modal-confirm-title">¿Cerrar sesión?</div>
+                    <div class="modal-confirm-text">
+                        Estás a punto de salir del sistema de Farmacia Troya. ¿Deseas continuar?
+                    </div>
+                </div>
+                <div class="modal-footer-minimal">
+                    <button class="btn-minimal btn-cancel-min" type="button" data-dismiss="modal">Cancelar</button>
+                    <a class="btn-minimal btn-exit-min" href="@Url.Action("Salir","Acceso")">Salir del Sistema</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/vendor/jquery/jquery.min.js"></script>
+    <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="~/js/sb-admin-2.js"></script>
+    <script src="~/vendor/toastr/toastr.min.js"></script>
+    <script src="~/vendor/sweetalert/sweetalert.js"></script>
+    <script src="~/vendor/loadingoverlay/loadingoverlay.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            toastr.options = {
+                closeButton: true,
+                progressBar: true,
+                positionClass: "toast-top-right",
+                timeOut: 3000,
+                extendedTimeOut: 1000,
+                showEasing: "swing",
+                hideEasing: "linear",
+                showMethod: "fadeIn",
+                hideMethod: "fadeOut",
+                toastClass: "toast-farmacia-troya"
+            };
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

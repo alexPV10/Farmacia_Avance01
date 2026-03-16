@@ -1,0 +1,833 @@
+﻿@{
+    ViewData["Title"] = "Gestión de Productos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/vendor/datatables/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/responsive.dataTables.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/buttons.dataTables.min.css">
+
+    <style>
+        :root {
+            --brand-gradient: linear-gradient(135deg, rgba(27, 40, 97, 0.95), rgba(45, 170, 225, 0.95));
+            --brand-dark: #1b2861;
+            --brand-light: #2daae1;
+            --white: #ffffff;
+            --bg-light: #f1f5f9;
+            --text-main: #334155;
+            --text-muted: #4E5A6B;
+            --border: #e2e8f0;
+            --text-dark: #0f172a;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-light);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Contenedor principal */
+        .main-container {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-top: 5px solid var(--brand-dark);
+            margin-top: 20px;
+        }
+
+        /* Cabecera de sección */
+        .section-header {
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .section-header h2 {
+                margin: 0;
+                font-size: 1.4rem;
+                color: var(--brand-dark);
+                font-weight: 700;
+            }
+
+        /* Botón nuevo (estilo principal) */
+        .btn-new {
+            background: var(--brand-gradient);
+            color: white !important;
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(45, 170, 225, 0.3);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .btn-new:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 15px rgba(45, 170, 225, 0.4);
+            }
+
+        /* Contenedor de la tabla */
+        .table-wrapper {
+            padding: 0 30px 30px;
+        }
+
+        /* Estilo personalizado para DataTable */
+        #tbdata {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100% !important;
+            border: none;
+        }
+
+            #tbdata thead th {
+                background: #f1f5f9;
+                color: var(--brand-dark);
+                text-transform: uppercase;
+                font-size: 0.75rem;
+                font-weight: 700;
+                padding: 16px;
+                letter-spacing: 0.05em;
+                border-bottom: 2px solid var(--brand-light);
+            }
+
+            #tbdata tbody td {
+                padding: 18px 16px;
+                border-bottom: 1px solid var(--border);
+                color: var(--text-main);
+                vertical-align: middle;
+            }
+
+        /* Texto destacado */
+        .td-bold {
+            font-weight: 700;
+            color: var(--brand-dark);
+        }
+
+        /* Badges de stock */
+        .stock-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.02em;
+        }
+
+        .stock-badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #065f46;
+        }
+
+        .stock-badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #92400e;
+        }
+
+        .stock-badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #b91c1c;
+        }
+
+        /* Precio */
+        .precio-text {
+            font-weight: 700;
+            color: var(--brand-dark);
+        }
+
+        /* ===== BOTONES DE ACCIÓN ===== */
+        .btn-editar, .btn-eliminar,
+        .btn-edit-table, .btn-delete-table {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 50% !important;
+            border: none !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            transition: all 0.2s ease !important;
+            cursor: pointer !important;
+            margin: 0 3px !important;
+            padding: 0 !important;
+            line-height: 1 !important;
+            font-size: 14px !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        .btn-editar, .btn-edit-table {
+            background: #eff6ff !important;
+            color: #2563eb !important;
+        }
+
+        .btn-eliminar, .btn-delete-table {
+            background: #fef2f2 !important;
+            color: #dc2626 !important;
+        }
+
+        .btn-editar:hover, .btn-edit-table:hover,
+        .btn-eliminar:hover, .btn-delete-table:hover {
+            transform: scale(1.1) !important;
+            filter: brightness(0.95) !important;
+        }
+
+        /* ===== BOTONES DATATABLES ===== */
+        .dt-buttons {
+            margin-bottom: 15px !important;
+            display: flex !important;
+            gap: 8px !important;
+            float: none !important;
+        }
+
+        .dt-buttons .dt-button,
+        .dt-buttons .btn,
+        .dt-buttons button {
+            background-image: none !important;
+            background-color: transparent !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+            padding: 8px 16px !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+            font-size: 0.85rem !important;
+            cursor: pointer !important;
+            transition: all 0.2s ease !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            border-width: 1.5px !important;
+            border-style: solid !important;
+            line-height: 1.5 !important;
+        }
+
+        .dt-buttons .buttons-excel {
+            color: #28a745 !important;
+            border-color: #28a745 !important;
+            background: transparent !important;
+        }
+
+        .dt-buttons .buttons-excel:hover {
+            background-color: #28a745 !important;
+            color: white !important;
+            border-color: #28a745 !important;
+        }
+
+        .dt-buttons .buttons-page-length {
+            color: var(--brand-dark) !important;
+            border-color: var(--border) !important;
+            background: transparent !important;
+        }
+
+        .dt-buttons .buttons-page-length:hover {
+            background-color: var(--brand-light) !important;
+            color: white !important;
+            border-color: var(--brand-light) !important;
+        }
+
+        /* Selector de longitud */
+        .dataTables_length {
+            display: inline-block !important;
+            margin-right: 10px !important;
+        }
+
+        .dataTables_length select {
+            border: 1px solid var(--border) !important;
+            border-radius: 8px !important;
+            padding: 4px 8px !important;
+            background: white !important;
+            font-size: 0.85rem !important;
+            color: var(--text-main) !important;
+        }
+
+        /* ===== MODAL REDISEÑADO ===== */
+        .modal-content {
+            border: none;
+            border-radius: 28px !important;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(0,0,0,0.03);
+            animation: modalShow 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: var(--brand-gradient);
+            z-index: 1;
+        }
+
+        .modal-header {
+            padding: 32px 32px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: none;
+            background: transparent;
+        }
+
+        .modal-header .modal-title {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.02em;
+        }
+
+        .modal-header .close {
+            color: var(--text-muted);
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: 0.2s;
+            background: #f1f5f9;
+            opacity: 1;
+            margin: 0;
+            padding: 0;
+            font-size: 1.2rem;
+            border: none;
+        }
+
+        .modal-header .close:hover {
+            background: #fee2e2;
+            color: #ef4444;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 0 32px 24px;
+        }
+
+        .input-box {
+            margin-bottom: 20px;
+        }
+
+        .input-box label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-control-modern {
+            width: 100%;
+            padding: 16px;
+            border: 1.5px solid #f1f5f9;
+            border-radius: 16px;
+            font-size: 1rem;
+            color: var(--text-dark);
+            background-color: #f8fafc;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        textarea.form-control-modern {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-control-modern:focus {
+            outline: none;
+            border-color: var(--brand-light);
+            background-color: var(--white);
+            box-shadow: 0 10px 15px -3px rgba(45, 170, 225, 0.1);
+        }
+
+        /* Grupo de input con botón + */
+        .input-group-modern {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .input-group-modern .form-control-modern {
+            flex: 1;
+        }
+
+        .btn-add-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
+            border: 1.5px solid #f1f5f9;
+            background: #f8fafc;
+            color: var(--brand-dark);
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-add-option:hover {
+            background: var(--brand-gradient);
+            color: white;
+            border-color: transparent;
+            transform: scale(1.05);
+        }
+
+        /* Select moderno */
+        select.form-control-modern {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 16px;
+            padding-right: 48px;
+        }
+
+        .modal-footer {
+            padding: 0 32px 32px;
+            display: flex;
+            gap: 12px;
+            border: none;
+            background: transparent;
+        }
+
+        .modal-footer .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-footer .btn-light {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+        }
+
+        .modal-footer .btn-light:hover {
+            background: #f1f5f9;
+            color: var(--brand-dark);
+        }
+
+        .modal-footer .btn-save {
+            background: var(--brand-gradient);
+            color: white;
+            box-shadow: 0 8px 20px -6px rgba(27, 40, 97, 0.3);
+            border: none;
+        }
+
+        .modal-footer .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px -8px rgba(27, 40, 97, 0.4);
+            filter: contrast(1.1);
+        }
+
+        @@keyframes modalShow {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Filas responsive */
+        .form-row-modern {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <div class="main-container">
+        <div class="section-header">
+            <h2>Gestión de Productos</h2>
+            <button class="btn btn-new" id="btnNuevoProducto">
+                <i class="fas fa-plus-circle"></i> Nuevo Producto
+            </button>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="table" id="tbdata">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Ubicación</th>
+                        <th>Marca</th>
+                        <th>Presentación</th>
+                        <th>Stock</th>
+                        <th>Precio</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL REDISEÑADO -->
+<div class="modal fade" id="modalData" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitulo">Detalle de Producto</h5>
+                <button class="close" type="button" data-dismiss="modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="formProducto">
+                <div class="modal-body">
+                    <input type="hidden" id="txtId" value="0">
+                    
+                    <div class="form-row-modern">
+                        <div class="input-box">
+                            <label>Nombre del Producto <span class="text-danger">*</span></label>
+                            <input type="text" id="txtNombreProducto" 
+                                   class="form-control-modern input-validar"
+                                   placeholder="Ej. Paracetamol 500mg"
+                                   autocomplete="off">
+                        </div>
+
+                        <div class="input-box">
+                            <label>Ubicación <span class="text-danger">*</span></label>
+                            <input type="text" id="txtUbicacion" 
+                                   class="form-control-modern input-validar"
+                                   placeholder="Ej. Estante A-1"
+                                   autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="form-row-modern">
+                        <div class="input-box">
+                            <label>Descripción</label>
+                            <textarea id="txtDescripcionProducto" 
+                                      class="form-control-modern"
+                                      rows="2"
+                                      placeholder="Descripción del producto..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-row-modern">
+                        <div class="input-box">
+                            <label>Marca <span class="text-danger">*</span></label>
+                            <div class="input-group-modern">
+                                <select class="form-control-modern input-validar" id="cmbMarca">
+                                    <option value="">Seleccionar marca</option>
+                                </select>
+                                <button class="btn-add-option" type="button" id="btnAgregarMarca" title="Nueva Marca">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="input-box">
+                            <label>Presentación <span class="text-danger">*</span></label>
+                            <div class="input-group-modern">
+                                <select class="form-control-modern input-validar" id="cmbPresentacion">
+                                    <option value="">Seleccionar presentación</option>
+                                </select>
+                                <button class="btn-add-option" type="button" id="btnAgregarPresentacion" title="Nueva Presentación">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-save" id="btnGuardar">
+                        <i class="fas fa-save"></i> Guardar Producto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/dataTables.responsive.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/dataTables.buttons.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/jszip.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/buttons.html5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-loading-overlay/2.1.7/loadingoverlay.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        let tablaProducto;
+        let filaSeleccionada;
+
+        $(document).ready(function () {
+            // Cargar combos
+            cargarCombos();
+
+            // Inicializar DataTable
+            tablaProducto = $('#tbdata').DataTable({
+                responsive: true,
+                ajax: {
+                    url: '/Producto/Lista',
+                    type: 'GET',
+                    dataType: 'json',
+                    dataSrc: 'data'
+                },
+                columns: [
+                    { 
+                        data: 'nombreProducto',
+                        render: function(data) {
+                            return `<span class="td-bold">${data}</span>`;
+                        }
+                    },
+                    { data: 'descripcion' },
+                    { data: 'ubicacion' },
+                    { data: 'nombreMarca' },
+                    { data: 'nombrePresentacion' },
+                    { 
+                        data: 'cantidad',
+                        render: function(data) {
+                            let stock = data == null ? 0 : data;
+                            let badgeClass = 'stock-badge-danger';
+                            let badgeText = 'Sin stock';
+                            
+                            if (stock > 10) {
+                                badgeClass = 'stock-badge-success';
+                                badgeText = stock + ' unidades';
+                            } else if (stock > 0) {
+                                badgeClass = 'stock-badge-warning';
+                                badgeText = stock + ' unidades';
+                            } else {
+                                badgeText = 'Agotado';
+                            }
+                            
+                            return `<span class="stock-badge ${badgeClass}">${badgeText}</span>`;
+                        }
+                    },
+                    { 
+                        data: 'precio',
+                        render: function(data) {
+                            let valor = (data == null || isNaN(data)) ? 0 : parseFloat(data);
+                            return `<span class="precio-text">$ ${valor.toFixed(2)}</span>`;
+                        }
+                    },
+                    {
+                        defaultContent: `
+                            <div class="acciones-container">
+                                <button class="btn-edit-table btn-editar" title="Editar"><i class="fas fa-pencil-alt"></i></button>
+                                <button class="btn-delete-table btn-eliminar" title="Eliminar"><i class="fas fa-trash-alt"></i></button>
+                            </div>`,
+                        orderable: false,
+                        searchable: false,
+                        width: "120px"
+                    }
+                ],
+                dom: '<"d-flex justify-content-between align-items-center"<"d-flex gap-2"B><f>>rtip',
+                buttons: [
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="fas fa-file-excel mr-1"></i> Exportar',
+                        className: 'buttons-excel',
+                        title: 'Reporte_Productos',
+                        exportOptions: { columns: [0, 1, 2, 3, 4, 5, 6] }
+                    },
+                    {
+                        extend: 'pageLength',
+                        text: '<i class="fas fa-list mr-1"></i> Mostrar filas',
+                        className: 'buttons-page-length'
+                    }
+                ],
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/1.11.5/i18n/es-ES.json'
+                },
+                pageLength: 10,
+                lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]]
+            });
+        });
+
+        function cargarCombos() {
+            // Cargar Marcas
+            fetch("/Marcas/Lista")
+                .then(response => response.json())
+                .then(responseJson => {
+                    let combo = $("#cmbMarca");
+                    combo.empty().append('<option value="">Seleccionar marca</option>');
+                    if (responseJson.data && responseJson.data.length > 0) {
+                        responseJson.data.forEach((item) => {
+                            combo.append($('<option>').val(item.idMarca).text(item.nombreMarca));
+                        });
+                    }
+                });
+
+            // Cargar Presentaciones
+            fetch("/Presentaciones/Lista")
+                .then(response => response.json())
+                .then(responseJson => {
+                    let combo = $("#cmbPresentacion");
+                    combo.empty().append('<option value="">Seleccionar presentación</option>');
+                    if (responseJson.data && responseJson.data.length > 0) {
+                        responseJson.data.forEach((item) => {
+                            combo.append($('<option>').val(item.idPresentacion).text(item.tipoPresentacion));
+                        });
+                    }
+                });
+        }
+
+        function mostrarModal(modelo = null) {
+            if (!modelo) {
+                modelo = {
+                    idProducto: 0,
+                    nombreProducto: "",
+                    descripcion: "",
+                    ubicacion: "",
+                    idMarca: 0,
+                    idPresentacion: 0
+                };
+            }
+
+            $('#txtId').val(modelo.idProducto);
+            $('#txtNombreProducto').val(modelo.nombreProducto);
+            $('#txtDescripcionProducto').val(modelo.descripcion || "");
+            $('#txtUbicacion').val(modelo.ubicacion || "");
+            $('#cmbMarca').val(modelo.idMarca || "");
+            $('#cmbPresentacion').val(modelo.idPresentacion || "");
+            
+            $('#modalTitulo').text(modelo.idProducto === 0 ? 'Nuevo Producto' : 'Editar Producto');
+            $('#modalData').modal('show');
+            setTimeout(() => $('#txtNombreProducto').focus(), 450);
+        }
+
+        $('#btnNuevoProducto').click(() => mostrarModal());
+
+        $('#tbdata tbody').on('click', '.btn-editar', function () {
+            let fila = $(this).closest('tr');
+            if (fila.hasClass('child')) fila = fila.prev();
+            
+            filaSeleccionada = fila;
+            const data = tablaProducto.row(filaSeleccionada).data();
+            mostrarModal(data);
+        });
+
+        $('#btnGuardar').click(function () {
+            const nombre = $('#txtNombreProducto').val().trim();
+            const ubicacion = $('#txtUbicacion').val().trim();
+            const idMarca = $('#cmbMarca').val();
+            const idPresentacion = $('#cmbPresentacion').val();
+
+            if (!nombre || !ubicacion || !idMarca || !idPresentacion) {
+                Swal.fire('Atención', 'Complete todos los campos obligatorios', 'warning');
+                return;
+            }
+
+            const modelo = {
+                idProducto: parseInt($('#txtId').val()),
+                nombreProducto: nombre,
+                descripcion: $('#txtDescripcionProducto').val().trim(),
+                ubicacion: ubicacion,
+                idMarca: parseInt(idMarca),
+                idPresentacion: parseInt(idPresentacion)
+            };
+
+            $('.modal-content').LoadingOverlay('show');
+
+            const url = modelo.idProducto === 0 ? '/Producto/Crear' : '/Producto/Editar';
+            const method = modelo.idProducto === 0 ? 'POST' : 'PUT';
+
+            fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json; charset=utf-8' },
+                body: JSON.stringify(modelo)
+            })
+                .then(res => res.json())
+                .then(resJson => {
+                    $('.modal-content').LoadingOverlay('hide');
+                    
+                    if (resJson.estado) {
+                        tablaProducto.ajax.reload();
+                        $('#modalData').modal('hide');
+                        Swal.fire('¡Éxito!', 'Producto guardado correctamente', 'success');
+                    } else {
+                        Swal.fire('Error', resJson.mensaje || 'No se pudo guardar el producto', 'error');
+                    }
+                })
+                .catch(error => {
+                    $('.modal-content').LoadingOverlay('hide');
+                    Swal.fire('Error', 'Error de comunicación con el servidor', 'error');
+                });
+        });
+
+        $('#tbdata tbody').on('click', '.btn-eliminar', function () {
+            let fila = $(this).closest('tr');
+            if (fila.hasClass('child')) fila = fila.prev();
+            
+            const data = tablaProducto.row(fila).data();
+
+            Swal.fire({
+                title: '¿Eliminar producto?',
+                text: `Se borrará: "${data.nombreProducto}"`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch(`/Producto/Eliminar?idProducto=${data.idProducto}`, { 
+                        method: 'DELETE' 
+                    })
+                        .then(res => res.json())
+                        .then(resJson => {
+                            if (resJson.estado) {
+                                tablaProducto.row(fila).remove().draw();
+                                Swal.fire('Eliminado', 'Producto eliminado correctamente', 'success');
+                            } else {
+                                Swal.fire('Error', resJson.mensaje || 'No se pudo eliminar el producto', 'error');
+                            }
+                        })
+                        .catch(() => Swal.fire('Error', 'Error al eliminar el producto', 'error'));
+                }
+            });
+        });
+
+        // Botones para agregar Marca/Presentación (opcional - puedes implementarlos después)
+        // Botones para agregar Marca/Presentación
+        $('#btnAgregarMarca').click(function () {
+            window.location.href = '/Marcas/Index';
+        });
+
+        $('#btnAgregarPresentacion').click(function () {
+            window.location.href = '/Presentaciones/Index';
+        });
+    </script>
+}

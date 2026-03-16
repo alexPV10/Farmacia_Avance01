@@ -1,0 +1,440 @@
+﻿@{
+    ViewData["Title"] = "Gestión de Presentaciones";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/vendor/datatables/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/responsive.dataTables.min.css">
+    <link rel="stylesheet" href="~/vendor/datatables/extensiones/css/buttons.dataTables.min.css">
+
+    <style>
+        :root {
+            --brand-gradient: linear-gradient(135deg, rgba(27, 40, 97, 0.95), rgba(45, 170, 225, 0.95));
+            --brand-dark: #1b2861;
+            --brand-light: #2daae1;
+            --white: #ffffff;
+            --bg-light: #f1f5f9;
+            --text-main: #334155;
+            --text-muted: #4E5A6B;
+            --border: #e2e8f0;
+            --text-dark: #0f172a;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-light);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Contenedor principal */
+        .main-container {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-top: 5px solid var(--brand-dark);
+            margin-top: 20px;
+        }
+
+        /* Cabecera de sección */
+        .section-header {
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .section-header h2 {
+                margin: 0;
+                font-size: 1.4rem;
+                color: var(--brand-dark);
+                font-weight: 700;
+            }
+
+        /* Botón nuevo (estilo principal) */
+        .btn-new {
+            background: var(--brand-gradient);
+            color: white !important;
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(45, 170, 225, 0.3);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .btn-new:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 15px rgba(45, 170, 225, 0.4);
+            }
+
+        /* Contenedor de la tabla */
+        .table-wrapper {
+            padding: 0 30px 30px;
+        }
+
+        /* Estilo personalizado para DataTable */
+        #tbdata {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100% !important;
+            border: none;
+        }
+
+            #tbdata thead th {
+                background: #f1f5f9;
+                color: var(--brand-dark);
+                text-transform: uppercase;
+                font-size: 0.75rem;
+                font-weight: 700;
+                padding: 16px;
+                letter-spacing: 0.05em;
+                border-bottom: 2px solid var(--brand-light);
+            }
+
+            #tbdata tbody td {
+                padding: 18px 16px;
+                border-bottom: 1px solid var(--border);
+                color: var(--text-main);
+                vertical-align: middle;
+            }
+
+        /* Texto en negrita para el nombre de presentación */
+        .td-bold {
+            font-weight: 700;
+            color: var(--brand-dark);
+        }
+
+        /* Botones de acción circulares */
+        .btn-edit-table {
+            background: #eff6ff;
+            color: #2563eb;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-delete-table {
+            background: #fef2f2;
+            color: #dc2626;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .btn-edit-table:hover, .btn-delete-table:hover {
+                transform: scale(1.1);
+                filter: brightness(0.95);
+            }
+
+        /* Estilos para los botones de DataTables */
+        .dt-buttons {
+            margin-bottom: 15px !important;
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Botón de exportar */
+        .dt-buttons .btn-outline-success {
+            background: transparent !important;
+            color: #28a745 !important;
+            border: 1px solid #28a745 !important;
+            border-radius: 8px !important;
+            font-size: 0.85rem !important;
+            font-weight: 600 !important;
+            padding: 0.375rem 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .dt-buttons .btn-outline-success:hover {
+            background-color: #28a745 !important;
+            color: white !important;
+            border-color: #28a745 !important;
+        }
+
+        /* Botón de Mostrar filas (pageLength) */
+        .dt-buttons .btn-outline-secondary {
+            background: transparent !important;
+            color: var(--brand-dark) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 8px !important;
+            font-size: 0.85rem !important;
+            font-weight: 600 !important;
+            padding: 0.375rem 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .dt-buttons .btn-outline-secondary:hover {
+            background-color: var(--brand-light) !important;
+            color: white !important;
+            border-color: var(--brand-light) !important;
+        }
+
+        /* DataTables length selector (lo mostramos de nuevo) */
+        .dataTables_length {
+            display: inline-block !important;
+            margin-right: 10px;
+        }
+        
+        .dataTables_length select {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 4px 8px;
+            background: white;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        /* MODAL REDISEÑADO - Estilo más limpio y moderno */
+        .modal-content {
+            border: none;
+            border-radius: 28px !important;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(0,0,0,0.03);
+            animation: modalShow 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Línea decorativa superior con gradiente */
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: var(--brand-gradient);
+            z-index: 1;
+        }
+
+        .modal-header {
+            padding: 32px 32px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: none;
+            background: transparent;
+        }
+
+        .modal-header .modal-title {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.02em;
+        }
+
+        .modal-header .close {
+            color: var(--text-muted);
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: 0.2s;
+            background: #f1f5f9;
+            opacity: 1;
+            margin: 0;
+            padding: 0;
+            font-size: 1.2rem;
+        }
+
+        .modal-header .close:hover {
+            background: #fee2e2;
+            color: #ef4444;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 0 32px 24px;
+        }
+
+        .input-box {
+            margin-bottom: 10px;
+        }
+
+        .input-box label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-control-modern {
+            width: 100%;
+            padding: 16px;
+            border: 1.5px solid #f1f5f9;
+            border-radius: 16px;
+            font-size: 1rem;
+            color: var(--text-dark);
+            background-color: #f8fafc;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .form-control-modern:focus {
+            outline: none;
+            border-color: var(--brand-light);
+            background-color: var(--white);
+            box-shadow: 0 10px 15px -3px rgba(45, 170, 225, 0.1);
+        }
+
+        .modal-footer {
+            padding: 0 32px 32px;
+            display: flex;
+            gap: 12px;
+            border: none;
+            background: transparent;
+        }
+
+        .modal-footer .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-footer .btn-light {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+        }
+
+        .modal-footer .btn-light:hover {
+            background: #f1f5f9;
+            color: var(--brand-dark);
+        }
+
+        .modal-footer .btn-save {
+            background: var(--brand-gradient);
+            color: white;
+            box-shadow: 0 8px 20px -6px rgba(27, 40, 97, 0.3);
+            border: none;
+        }
+
+        .modal-footer .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px -8px rgba(27, 40, 97, 0.4);
+            filter: contrast(1.1);
+        }
+
+        .modal-footer .btn-save:active {
+            transform: translateY(0);
+        }
+
+        /* Animación de entrada del modal */
+        @@keyframes modalShow {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <div class="main-container">
+        <div class="section-header">
+            <h2>Gestión de Presentaciones</h2>
+            <button class="btn btn-new" id="btnNuevo">
+                <i class="fas fa-plus-circle"></i> Nueva Presentación
+            </button>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="table" id="tbdata">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre de Presentación</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal rediseñado - Estilo más limpio y moderno -->
+<div class="modal fade" id="modalData" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitulo">Detalle de Presentación</h5>
+                <button class="close" type="button" data-dismiss="modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="formPresentacion">
+                <div class="modal-body">
+                    <input type="hidden" id="txtId" value="0">
+                    <div class="input-box">
+                        <label>Nombre</label>
+                        <input type="text" id="txtDescripcion" name="tipoPresentacion"
+                               class="form-control-modern" 
+                               placeholder="Ej. Tabletas, Jarabe, Pomada..." 
+                               autocomplete="off">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-save" id="btnGuardar">
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/vendor/datatables/dataTables.bootstrap4.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/dataTables.responsive.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/dataTables.buttons.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/jszip.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/buttons.html5.min.js"></script>
+    <script src="~/vendor/datatables/extensiones/js/buttons.print.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-loading-overlay/2.1.7/loadingoverlay.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/js/vistas/Presentacion_Index.js"></script>
+}

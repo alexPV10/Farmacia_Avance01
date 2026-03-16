@@ -1,0 +1,168 @@
+/*
+------------------------------------------------------------
+FarmaciaTroya_DB
+------------------------------------------------------------
+*/
+
+GO
+CREATE DATABASE FarmaciaTroya_DB;
+GO
+
+USE FarmaciaTroya_DB;
+GO
+
+-- 1. TABLAS MAESTRAS (Sin dependencias)
+CREATE TABLE cargos (
+    idCargo INT PRIMARY KEY IDENTITY(1,1),
+    cargo VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE clientes (
+    idCliente INT PRIMARY KEY IDENTITY(1,1),
+    nombre VARCHAR(100) NOT NULL,
+    correo VARCHAR(100),
+    dui VARCHAR(12),
+    telefono VARCHAR(15)
+);
+
+CREATE TABLE formaspago (
+    idFormPago INT PRIMARY KEY IDENTITY(1,1),
+    formPago VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE marcas (
+    idMarca INT PRIMARY KEY IDENTITY(1,1),
+    nombreMarca VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE presentaciones (
+    idPresentacion INT PRIMARY KEY IDENTITY(1,1),
+    tipoPresentacion VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE proveedores (
+    idProveedor INT PRIMARY KEY IDENTITY(1,1),
+    nombreProveedor VARCHAR(100) NOT NULL,
+    telefonoProveedor VARCHAR(15)
+);
+
+CREATE TABLE tipoDevoluciones (
+    idTipoDevolucion INT PRIMARY KEY IDENTITY(1,1),
+    tipoDevolucion VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE negocio (
+    IdNegocio INT PRIMARY KEY IDENTITY(1,1),
+    NombreComercial VARCHAR(100),
+    RazonSocial VARCHAR(100),
+    Nit VARCHAR(20),
+    Nrc VARCHAR(20),
+    Correo VARCHAR(100),
+    Telefono VARCHAR(15),
+    Direccion TEXT,
+    Giro VARCHAR(100),
+    Impuesto DECIMAL(5,2),
+    FechaActualizacion DATETIME DEFAULT GETDATE(),
+    ActualizadoPor VARCHAR(50)
+);
+
+-- 2. TABLAS CON DEPENDENCIAS 
+CREATE TABLE usuarios (
+    idUsuario INT PRIMARY KEY IDENTITY(1,1),
+    nombreUsuario VARCHAR(50) NOT NULL,
+    apellidoUsuario VARCHAR(50) NOT NULL,
+    contrasena VARCHAR(255) NOT NULL,
+    telefono VARCHAR(15),
+    correo VARCHAR(100),
+    idCargo INT FOREIGN KEY REFERENCES cargos(idCargo),
+    fotoUrl TEXT
+);
+
+CREATE TABLE productos (
+    idProducto INT PRIMARY KEY IDENTITY(1,1),
+    nombreProducto VARCHAR(100) NOT NULL,
+    descripcion TEXT,
+    ubicacion VARCHAR(100),
+    idMarca INT FOREIGN KEY REFERENCES marcas(idMarca),
+    idPresentacion INT FOREIGN KEY REFERENCES presentaciones(idPresentacion)
+);
+
+-- 3. TABLAS DE OPERACIONES Y PRECIOS
+CREATE TABLE compras (
+    idCompra INT PRIMARY KEY IDENTITY(1,1),
+    fechaHoraCompra DATETIME DEFAULT GETDATE(),
+    totalCompra DECIMAL(10,2),
+    cantidadProductosCompra INT,
+    idProveedor INT FOREIGN KEY REFERENCES proveedores(idProveedor),
+    loteInterno VARCHAR(50),
+    loteProveedor VARCHAR(50),
+    fechaVencimiento DATE
+);
+
+CREATE TABLE PrecioProducto (
+    idPrecioProducto INT PRIMARY KEY IDENTITY(1,1),
+    precio DECIMAL(10,2) NOT NULL,
+    idProducto INT FOREIGN KEY REFERENCES productos(idProducto),
+    idProveedor INT FOREIGN KEY REFERENCES proveedores(idProveedor)
+);
+
+-- 4. VENTAS Y TRANSACCIONES
+CREATE TABLE ventas (
+    idVenta INT PRIMARY KEY IDENTITY(1,1),
+    fechaHoraVenta DATETIME DEFAULT GETDATE(),
+    totalVenta DECIMAL(10,2),
+    cantidadProductosVenta INT,
+    idUsuario INT FOREIGN KEY REFERENCES usuarios(idUsuario),
+    idFormPago INT FOREIGN KEY REFERENCES formaspago(idFormPago),
+    idPrecioProducto INT FOREIGN KEY REFERENCES PrecioProducto(idPrecioProducto),
+    idCliente INT FOREIGN KEY REFERENCES clientes(idCliente)
+);
+
+CREATE TABLE devoluciones (
+    idDevolucion INT PRIMARY KEY IDENTITY(1,1),
+    idCompra INT FOREIGN KEY REFERENCES compras(idCompra),
+    idVenta INT FOREIGN KEY REFERENCES ventas(idVenta),
+    idTipoDevolucion INT FOREIGN KEY REFERENCES tipoDevoluciones(idTipoDevolucion)
+);
+
+CREATE TABLE transacciones (
+    idTransaccion INT PRIMARY KEY IDENTITY(1,1),
+    tipoTransaccion VARCHAR(50), -- Entrada/Salida
+    cantidad INT,
+    fechaHoraTransaccion DATETIME DEFAULT GETDATE(),
+    idProducto INT FOREIGN KEY REFERENCES productos(idProducto),
+    idCompra INT FOREIGN KEY REFERENCES compras(idCompra),
+    idVenta INT FOREIGN KEY REFERENCES ventas(idVenta),
+    idDevolucion INT FOREIGN KEY REFERENCES devoluciones(idDevolucion)
+);
+GO
+
+-- ---------------------------------------------------------
+-- INSERCIONES DE DATOS 
+-- ---------------------------------------------------------
+
+-- Cargos
+INSERT INTO cargos (cargo) VALUES ('Administrador');
+INSERT INTO cargos (cargo) VALUES ('Vendedor');
+INSERT INTO cargos (cargo) VALUES ('Contador');
+
+-- Clientes
+INSERT INTO clientes (nombre, correo, dui, telefono) 
+VALUES ('CONSUMIDOR FINAL', 'consumidorfinal@gmail.com', '00000000-0', '0000-0000');
+
+-- Formas de Pago
+INSERT INTO formaspago (formPago) VALUES ('Efectivo');
+INSERT INTO formaspago (formPago) VALUES ('Tarjeta');
+
+-- Usuarios
+-- Nota: idCargo 1 es Administrador según tu tabla
+INSERT INTO usuarios (nombreUsuario, apellidoUsuario, contrasena, telefono, correo, idCargo, fotoUrl)
+VALUES ('Usuario', 'Prueba (admin)', '10000.OV0hVbijkaYcTdWLEv+MNA==./CrCe9Dr7oofOZJD3+uNLo9rA6xMxf8P8jULvlDtx60=', '2222-1111', 'admin@gmail.com', 1, 'https://images.pexels.com/photos/14826023/pexels-photo-14826023.jpeg');
+
+GO
+
+-- VERIFICACIÓN INICIAL
+SELECT 'Base de datos FarmaciaTroya_DB creada con éxito' AS Estado;
+SELECT * FROM cargos;
+SELECT * FROM usuarios;
+SELECT * FROM clientes;
